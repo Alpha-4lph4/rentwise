@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f4" />
+    <title>Rentwise — Tenant rent reminders</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body class="easy-read">
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Rentwise home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3.5 10.2 12 3.5l8.5 6.7v9.3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-9.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M9 20.5v-6a3 3 0 0 1 6 0v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>rentwise</span>
+        </a>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-link active" type="button" data-view="dashboard" aria-current="page">Dashboard</button>
+          <button class="nav-link" type="button" data-view="references">Renter references</button>
+          <button class="nav-link" type="button" data-view="verification">Identity checks</button>
+          <button class="nav-link" type="button" data-view="moveout">Move-out feedback</button>
+        </nav>
+        <div class="topbar-right">
+          <span class="demo-label"><span></span> Personal workspace</span>
+          <button class="avatar" type="button" aria-label="Account">A</button>
+        </div>
+      </header>
+
+      <section class="assist-bar" aria-label="Language and voice help">
+        <label class="language-picker">
+          <span aria-hidden="true">🌐</span>
+          <span class="visually-hidden">Choose language</span>
+          <select id="language-select" aria-label="Choose language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="bn">বাংলা</option>
+            <option value="mr">मराठी</option>
+          </select>
+        </label>
+        <button class="assist-button" id="listen-page" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /><path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+          <span>Listen to this page</span>
+        </button>
+        <button class="assist-button" id="guided-tour" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" /></svg>
+          <span>Guided tour</span>
+        </button>
+        <button class="assist-button" id="stop-audio" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" /></svg>
+          <span>Stop voice</span>
+        </button>
+        <p class="speech-feedback" id="speech-feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <main>
+        <div class="page-view" id="dashboard-view">
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">OVERVIEW</p>
+            <h1>Your rentals,<br class="mobile-break" /> all in one place.</h1>
+            <p class="heading-copy">A little more organized, a lot less to remember.</p>
+          </div>
+          <a class="text-link" href="#privacy-note">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="m7.5 9.8 1.7 1.7 3.5-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Your data matters
+          </a>
+        </section>
+
+        <section class="stats-grid" aria-label="Rental summary">
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon icon-lilac" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 7v5l3.2 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <span class="stat-period">THIS MONTH</span>
+            </div>
+            <p class="stat-value" id="due-count">0</p>
+            <p class="stat-label">Rent payments due</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon icon-peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 21 20H3l9-16.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /><path d="M12 9v4.5m0 3h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+              </span>
+              <span class="stat-period">NEEDS A NUDGE</span>
+            </div>
+            <p class="stat-value" id="overdue-count">0</p>
+            <p class="stat-label">Overdue payments</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.7m1 3.8h1.5a3.5 3.5 0 0 1 3.5 3.5V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <span class="stat-period">ON YOUR LIST</span>
+            </div>
+            <p class="stat-value" id="tenant-count">0</p>
+            <p class="stat-label">Active tenants</p>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <aside class="panel add-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">GET STARTED</p>
+                <h2 id="form-title">Add a tenant</h2>
+              </div>
+              <span class="heading-number">01</span>
+            </div>
+            <p class="panel-intro" id="form-intro">Keep the important details handy. You can update them at any time.</p>
+
+            <form id="tenant-form">
+              <label class="field">
+                <span>Tenant name</span>
+                <input name="name" type="text" placeholder="e.g. Priya Sharma" maxlength="80" autocomplete="name" required />
+              </label>
+              <label class="field">
+                <span>Phone number <small>for your reference</small></span>
+                <input name="phone" type="tel" placeholder="e.g. +91 98765 43210" maxlength="24" autocomplete="tel" required />
+              </label>
+              <label class="field">
+                <span>Property / unit</span>
+                <input name="property" type="text" placeholder="e.g. Lakeview Apartments, 2B" maxlength="100" required />
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Monthly rent</span>
+                  <div class="input-with-prefix">
+                    <span aria-hidden="true">₹</span>
+                    <input name="rent" type="number" placeholder="15,000" min="1" step="1" required />
+                  </div>
+                </label>
+                <label class="field">
+                  <span>Due date</span>
+                  <input name="dueDate" type="date" required />
+                </label>
+              </div>
+              <label class="field notes-field">
+                <span>Owner-only notes <small>stored only in this browser</small></span>
+                <textarea name="notes" rows="2" maxlength="1000" placeholder="Factual reminders for yourself; avoid sensitive details."></textarea>
+              </label>
+              <div class="field-row reminder-settings">
+                <label class="field">
+                  <span>Reminder lead time</span>
+                  <select name="reminderDaysBefore">
+                    <option value="0">On the due date</option>
+                    <option value="1">1 day before</option>
+                    <option value="3">3 days before</option>
+                    <option value="5">5 days before</option>
+                    <option value="7">7 days before</option>
+                  </select>
+                </label>
+                <label class="checkbox-field">
+                  <input name="autoRenew" type="checkbox" checked />
+                  <span>Repeat monthly<small>Creates next month after full payment</small></span>
+                </label>
+              </div>
+              <label class="field reminder-template-field">
+                <span>Reminder message template</span>
+                <textarea name="reminderTemplate" rows="3" maxlength="500">Hi {{tenant}}, a friendly reminder that your rent of {{rent}} for {{property}} is due on {{dueDate}}. Please let me know once it’s paid. Thank you!</textarea>
+                <small>Lead time is a preference only. Use {{tenant}}, {{rent}}, {{property}}, and {{dueDate}}. Messages are never sent automatically.</small>
+              </label>
+              <div class="form-buttons">
+                <button class="button button-primary submit-button" id="tenant-submit" type="submit">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12m6-6H4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                  <span id="tenant-submit-label">Add tenant</span>
+                </button>
+                <button class="button button-secondary cancel-edit-button" id="cancel-edit" type="button" hidden>Cancel</button>
+              </div>
+              <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="privacy-note" id="privacy-note">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 7v3.5m0 2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+              </span>
+              <p><strong>Prototype only.</strong> Data stays in this browser but is not encrypted or account-protected. Don’t enter Aadhaar, bank, or other sensitive ID numbers.</p>
+            </div>
+          </aside>
+
+          <section class="panel tenants-panel" aria-labelledby="tenant-list-title">
+            <div class="list-heading">
+              <div>
+                <p class="eyebrow">YOUR PEOPLE</p>
+                <h2 id="tenant-list-title">Tenant list <span class="list-count" id="list-count">0</span></h2>
+              </div>
+              <div class="tenant-tools">
+                <label class="search-box">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5" /><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                  <input id="tenant-search" type="search" placeholder="Search tenants" aria-label="Search tenants" />
+                </label>
+                <button class="tool-button" id="export-data" type="button">Export</button>
+                <button class="tool-button" id="import-data" type="button">Import</button>
+                <input id="import-file" type="file" accept="application/json,.json" hidden />
+              </div>
+            </div>
+            <div class="tenant-list" id="tenant-list" aria-live="polite"></div>
+            <div class="empty-state" id="empty-state">
+              <span class="empty-illustration" aria-hidden="true">
+                <svg viewBox="0 0 88 72" fill="none"><path d="m13 31 31-23 31 23v32a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V31Z" fill="#F0EEFA" stroke="#8478C5" stroke-width="2" stroke-linejoin="round" /><path d="M34 66V47a10 10 0 0 1 20 0v19" stroke="#8478C5" stroke-width="2" stroke-linecap="round" /><path d="M6 32 44 4l38 28" stroke="#8478C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <h3 id="empty-title">Your tenant list is waiting</h3>
+              <p id="empty-copy">Add your first tenant to start keeping rent details in one place.</p>
+            </div>
+            <p class="storage-feedback" id="storage-feedback" role="status" aria-live="polite"></p>
+          </section>
+        </section>
+        <footer class="page-footer">
+          <span>Made for calmer rent days.</span>
+          <span>Rentwise <span aria-hidden="true">·</span> Demo version</span>
+        </footer>
+        </div>
+
+        <section class="page-view references-view" id="references-view" hidden aria-labelledby="references-title">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">CONSENT-BASED RECORDS</p>
+              <h1 id="references-title">Renter references,<br class="mobile-break" /> handled with care.</h1>
+              <p class="heading-copy">Keep factual tenancy references private until safe, consent-based sharing is available.</p>
+            </div>
+            <span class="private-badge">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 8V6a5 5 0 0 1 10 0v2m-11 0h12v9H4V8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M10 11v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+              Private on this device
+            </span>
+          </div>
+
+          <div class="reference-safety-banner" role="note">
+            <span class="privacy-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 7v3.5m0 2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+            </span>
+            <div>
+              <strong>Factual references only — not a character assessment</strong>
+              <p>Rentwise cannot determine whether a renter is “good” or infer alcohol or drug use. Record only verifiable tenancy facts, such as payment history or documented property condition. Do not record health, lifestyle, substance-use details, speculation, or “good/bad” labels. References are not shared with other owners; renter review and dispute tools are not available. Do not use this prototype to make housing decisions.</p>
+            </div>
+          </div>
+
+          <section class="panel references-panel" aria-labelledby="reference-list-title">
+            <div class="references-heading">
+              <div>
+                <p class="eyebrow">YOUR TENANTS</p>
+                <h2 id="reference-list-title">Rental reference records <span class="list-count" id="reference-count">0</span></h2>
+              </div>
+              <label class="search-box reference-search">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5" /><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                <input id="reference-search" type="search" placeholder="Find a tenant" aria-label="Find a tenant for references" />
+              </label>
+            </div>
+            <div class="reference-list" id="reference-list"></div>
+            <div class="empty-state reference-empty" id="reference-empty">
+              <span class="empty-illustration" aria-hidden="true">
+                <svg viewBox="0 0 88 72" fill="none"><path d="m13 31 31-23 31 23v32a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V31Z" fill="#F0EEFA" stroke="#8478C5" stroke-width="2" stroke-linejoin="round" /><path d="M34 66V47a10 10 0 0 1 20 0v19" stroke="#8478C5" stroke-width="2" stroke-linecap="round" /><path d="M6 32 44 4l38 28" stroke="#8478C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <h3 id="reference-empty-title">No tenants to reference yet</h3>
+              <p id="reference-empty-copy">Add a tenant first. You can then record factual rental details and consent status here.</p>
+              <button class="button button-secondary" id="go-to-dashboard" type="button">Go to dashboard</button>
+            </div>
+            <p class="storage-feedback" id="reference-feedback" role="status" aria-live="polite"></p>
+          </section>
+        </section>
+
+        <section class="page-view verification-view" id="verification-view" hidden aria-labelledby="verification-title">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">MINIMAL ID CHECKS</p>
+              <h1 id="verification-title">Verify, without keeping copies.</h1>
+              <p class="heading-copy">Record that an owner checked an ID in person—without storing the number or image.</p>
+            </div>
+            <span class="private-badge">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 8V6a5 5 0 0 1 10 0v2m-11 0h12v9H4V8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M10 11v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+              Owner record only
+            </span>
+          </div>
+
+          <div class="reference-safety-banner verification-safety-banner" role="note">
+            <span class="privacy-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 7v3.5m0 2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+            </span>
+            <div>
+              <strong>Do not upload ID copies or renter face photos</strong>
+              <p>This prototype has no encryption or account protection. It stores only the ID type and check date you enter. For room handover photos, photograph the room without people; secure photo storage is a future feature.</p>
+            </div>
+          </div>
+
+          <section class="panel references-panel" aria-labelledby="verification-list-title">
+            <div class="references-heading">
+              <div>
+                <p class="eyebrow">TENANT CHECKLIST</p>
+                <h2 id="verification-list-title">Identity check records <span class="list-count" id="verification-count">0</span></h2>
+              </div>
+              <label class="search-box reference-search">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5" /><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                <input id="verification-search" type="search" placeholder="Find a tenant" aria-label="Find a tenant for identity checks" />
+              </label>
+            </div>
+            <div class="reference-list" id="verification-list"></div>
+            <div class="empty-state reference-empty" id="verification-empty">
+              <span class="empty-illustration" aria-hidden="true">
+                <svg viewBox="0 0 88 72" fill="none"><path d="m13 31 31-23 31 23v32a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V31Z" fill="#F0EEFA" stroke="#8478C5" stroke-width="2" stroke-linejoin="round" /><path d="M34 66V47a10 10 0 0 1 20 0v19" stroke="#8478C5" stroke-width="2" stroke-linecap="round" /><path d="M6 32 44 4l38 28" stroke="#8478C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <h3 id="verification-empty-title">No tenants to verify yet</h3>
+              <p id="verification-empty-copy">Add a tenant first. Identity-check records store no ID number or document copy.</p>
+              <button class="button button-secondary" id="verification-go-dashboard" type="button">Go to dashboard</button>
+            </div>
+            <p class="storage-feedback" id="verification-feedback" role="status" aria-live="polite"></p>
+          </section>
+        </section>
+
+        <section class="page-view moveout-view" id="moveout-view" hidden aria-labelledby="moveout-title">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">MOVE-OUT CHECK-OUT</p>
+              <h1 id="moveout-title">Close the tenancy with both perspectives.</h1>
+              <p class="heading-copy">Capture the renter’s reason for leaving and the owner’s tenancy-related record.</p>
+            </div>
+            <span class="private-badge">Local demo · Owner-accessible</span>
+          </div>
+
+          <div class="reference-safety-banner moveout-safety-banner" role="note">
+            <span class="privacy-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 7v3.5m0 2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+            </span>
+            <div>
+              <strong>Prototype only — responses are not private or verified</strong>
+              <p>Each form is saved separately in this browser and can be seen by its owner. This demo cannot verify who completed either form. Keep notes factual and tenancy-related; do not record health, lifestyle, alcohol/drug use, habits, speculation, or character judgments. Private renter submissions need accounts and a backend.</p>
+            </div>
+          </div>
+
+          <section class="panel references-panel" aria-labelledby="moveout-list-title">
+            <div class="references-heading">
+              <div>
+                <p class="eyebrow">TENANCY CLOSE-OUTS</p>
+                <h2 id="moveout-list-title">Move-out forms <span class="list-count" id="moveout-count">0</span></h2>
+              </div>
+              <label class="search-box reference-search">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5" /><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                <input id="moveout-search" type="search" placeholder="Find a tenant" aria-label="Find a tenant for move-out feedback" />
+              </label>
+            </div>
+            <div class="reference-list" id="moveout-list"></div>
+            <div class="empty-state reference-empty" id="moveout-empty">
+              <span class="empty-illustration" aria-hidden="true">
+                <svg viewBox="0 0 88 72" fill="none"><path d="m13 31 31-23 31 23v32a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V31Z" fill="#F0EEFA" stroke="#8478C5" stroke-width="2" stroke-linejoin="round" /><path d="M34 66V47a10 10 0 0 1 20 0v19" stroke="#8478C5" stroke-width="2" stroke-linecap="round" /><path d="M6 32 44 4l38 28" stroke="#8478C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+              <h3 id="moveout-empty-title">No tenants to close out yet</h3>
+              <p id="moveout-empty-copy">Add a tenant first, then open separate renter and owner forms.</p>
+              <button class="button button-secondary" id="moveout-go-dashboard" type="button">Go to dashboard</button>
+            </div>
+            <p class="storage-feedback" id="moveout-feedback" role="status" aria-live="polite"></p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="message-dialog language-dialog" id="language-dialog" aria-labelledby="language-dialog-title">
+      <p class="eyebrow">WELCOME TO RENTWISE</p>
+      <h2 id="language-dialog-title">Choose your language</h2>
+      <p class="dialog-copy">Tap a language to continue. Use its speaker button to hear the name.</p>
+      <div class="language-options">
+        <div class="language-option-row"><button type="button" class="language-option" data-language="en"><span>English</span><small>English</small></button><button type="button" class="language-preview" data-preview-language="en" aria-label="Hear English">🔊</button></div>
+        <div class="language-option-row"><button type="button" class="language-option" data-language="hi"><span>हिन्दी</span><small>Hindi</small></button><button type="button" class="language-preview" data-preview-language="hi" aria-label="हिन्दी सुनें">🔊</button></div>
+        <div class="language-option-row"><button type="button" class="language-option" data-language="ta"><span>தமிழ்</span><small>Tamil</small></button><button type="button" class="language-preview" data-preview-language="ta" aria-label="தமிழைக் கேளுங்கள்">🔊</button></div>
+        <div class="language-option-row"><button type="button" class="language-option" data-language="te"><span>తెలుగు</span><small>Telugu</small></button><button type="button" class="language-preview" data-preview-language="te" aria-label="తెలుగు వినండి">🔊</button></div>
+        <div class="language-option-row"><button type="button" class="language-option" data-language="bn"><span>বাংলা</span><small>Bengali</small></button><button type="button" class="language-preview" data-preview-language="bn" aria-label="বাংলা শুনুন">🔊</button></div>
+        <div class="language-option-row"><button type="button" class="language-option" data-language="mr"><span>मराठी</span><small>Marathi</small></button><button type="button" class="language-preview" data-preview-language="mr" aria-label="मराठी ऐका">🔊</button></div>
+      </div>
+      <p class="speech-feedback" id="language-feedback" role="status" aria-live="polite"></p>
+    </dialog>
+
+    <dialog class="message-dialog" id="message-dialog" aria-labelledby="message-title">
+      <div class="dialog-top">
+        <span class="dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.1A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /><path d="M8.5 11.5h7m-7 3h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </span>
+        <button class="icon-button close-dialog" type="button" aria-label="Close message dialog">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="eyebrow">READY TO SEND</p>
+      <h2 id="message-title">Your rent reminder</h2>
+      <p class="dialog-copy">Review or edit the message before you send it.</p>
+      <label class="visually-hidden" for="message-text">Rent reminder message</label>
+      <textarea id="message-text" rows="6"></textarea>
+      <div class="dialog-actions">
+        <button class="button button-secondary" id="copy-message" type="button">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.5" /><path d="M13 7V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2" stroke="currentColor" stroke-width="1.5" /></svg>
+          Copy message
+        </button>
+        <a class="button button-whatsapp" id="whatsapp-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.8 9.7a6.7 6.7 0 0 1-9.9 5.9L3 17l1.4-3.7a6.7 6.7 0 1 1 12.4-3.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M7.2 7.2c.2-.4.4-.4.6-.4h.3c.1 0 .3 0 .4.3l.6 1.3c.1.2.1.3 0 .4l-.4.5c-.1.1-.2.2-.1.4.2.4.6.9 1.1 1.3.6.5 1.1.7 1.5.8.2.1.3 0 .4-.1l.5-.6c.1-.2.3-.2.5-.1l1.2.6c.2.1.3.2.3.3 0 .2-.1.8-.5 1.1-.3.3-.8.5-1.4.4-.5-.1-1.2-.3-2.1-.8-1.1-.6-1.8-1.5-2-1.8-.2-.3-.8-1-.8-1.9 0-.8.4-1.2.6-1.5Z" fill="currentColor" /></svg>
+          Open WhatsApp
+        </a>
+      </div>
+      <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+    </dialog>
+
+    <dialog class="message-dialog payment-dialog" id="payment-dialog" aria-labelledby="payment-title">
+      <div class="dialog-top">
+        <span class="dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7" /><path d="M3 10h18M7 15h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </span>
+        <button class="icon-button close-payment-dialog" type="button" aria-label="Close payment history">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="eyebrow">RENT RECORDS</p>
+      <h2 id="payment-title">Payments</h2>
+      <p class="dialog-copy" id="payment-tenant-label"></p>
+      <div class="payment-history" id="payment-history"></div>
+      <form id="payment-form">
+        <p class="payment-balance" id="payment-balance"></p>
+        <div class="field-row">
+          <label class="field">
+            <span>Amount received</span>
+            <div class="input-with-prefix">
+              <span aria-hidden="true">₹</span>
+              <input name="amount" type="number" min="0.01" step="0.01" required />
+            </div>
+          </label>
+          <label class="field">
+            <span>Payment date</span>
+            <input name="date" type="date" required />
+          </label>
+        </div>
+        <label class="field payment-note-field">
+          <span>Note <small>optional</small></span>
+          <input name="note" type="text" maxlength="160" placeholder="e.g. UPI transfer" />
+        </label>
+        <button class="button button-primary submit-button" type="submit">Record payment</button>
+        <p class="form-feedback" id="payment-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <dialog class="message-dialog reference-dialog" id="reference-dialog" aria-labelledby="reference-dialog-title">
+      <div class="dialog-top">
+        <span class="dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="M14 3.5v4h4M8 12h8m-8 3.5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+        </span>
+        <button class="icon-button close-reference-dialog" type="button" aria-label="Close reference form">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="eyebrow">PRIVATE LOCAL RECORD</p>
+      <h2 id="reference-dialog-title">Create rental reference</h2>
+      <p class="dialog-copy" id="reference-tenant-label"></p>
+      <form id="reference-form">
+        <div class="field-row">
+          <label class="field">
+            <span>Tenancy start</span>
+            <input name="tenancyStart" type="date" required />
+          </label>
+          <label class="field">
+            <span>Tenancy end <small>leave blank if current</small></span>
+            <input name="tenancyEnd" type="date" />
+          </label>
+        </div>
+        <label class="field reference-recipient-field">
+          <span>Intended recipient owner</span>
+          <input name="recipient" type="text" maxlength="100" placeholder="Named owner or property manager" required />
+        </label>
+        <label class="field reference-consent-date">
+          <span>Date renter gave consent</span>
+          <input name="consentDate" type="date" required />
+        </label>
+        <label class="field reference-statement-field">
+          <span>Factual rental reference</span>
+          <textarea name="statement" rows="4" maxlength="1000" placeholder="Example: Rent was received by the agreed date in 10 of 12 months. Include only facts you can verify." required></textarea>
+          <small>Keep it to documented tenancy facts—such as dates, payments, lease terms, or property condition. Exclude health, lifestyle, alcohol/drug use, allegations, and character ratings.</small>
+        </label>
+        <label class="consent-confirmation">
+          <input name="consentConfirmed" type="checkbox" required />
+          <span>I confirm the renter explicitly agreed to this reference being shared with the named recipient.</span>
+        </label>
+        <p class="reference-consent-disclaimer">This is an owner-entered consent record only; Rentwise does not verify consent. Saving does not share the reference. Renter review, response, and dispute tools are not available in this prototype.</p>
+        <div class="dialog-actions">
+          <button class="button button-secondary cancel-reference" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save private record</button>
+        </div>
+        <p class="form-feedback" id="reference-form-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <dialog class="message-dialog verification-dialog" id="verification-dialog" aria-labelledby="verification-dialog-title">
+      <div class="dialog-top">
+        <span class="dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.6" /><circle cx="9" cy="11" r="2" stroke="currentColor" stroke-width="1.6" /><path d="M7 16c.5-1.3 1.2-2 2-2s1.5.7 2 2m3-5h3m-3 3h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+        </span>
+        <button class="icon-button close-verification-dialog" type="button" aria-label="Close identity check">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="eyebrow">NO ID NUMBER OR COPY</p>
+      <h2 id="verification-dialog-title">Record identity check</h2>
+      <p class="dialog-copy" id="verification-tenant-label"></p>
+      <form id="verification-form">
+        <label class="field">
+          <span>Document type viewed</span>
+          <select name="documentType" required>
+            <option value="">Choose a document type</option>
+            <option value="Aadhaar">Aadhaar (viewed only)</option>
+            <option value="Passport">Passport</option>
+            <option value="Voter ID">Voter ID</option>
+            <option value="Driving licence">Driving licence</option>
+            <option value="Other government photo ID">Other government photo ID</option>
+          </select>
+        </label>
+        <label class="field verification-date-field">
+          <span>Date checked</span>
+          <input name="checkedOn" type="date" required />
+        </label>
+        <label class="consent-confirmation">
+          <input name="tenantAware" type="checkbox" required />
+          <span>I checked this document with the renter’s knowledge. I have not stored an ID number or copy.</span>
+        </label>
+        <p class="reference-consent-disclaimer">This is an owner-entered checklist, not government or identity-provider verification. Follow applicable local law and collect only what is necessary.</p>
+        <div class="dialog-actions">
+          <button class="button button-secondary cancel-verification" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save check record</button>
+        </div>
+        <p class="form-feedback" id="verification-form-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <dialog class="message-dialog moveout-dialog" id="moveout-dialog" aria-labelledby="moveout-dialog-title">
+      <div class="dialog-top">
+        <span class="dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v13H4zM8 3.5v4m8-4v4M7.5 11h9m-9 3.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </span>
+        <button class="icon-button close-moveout-dialog" type="button" aria-label="Close move-out form">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="eyebrow">SEPARATE FORMS · LOCAL DEMO</p>
+      <h2 id="moveout-dialog-title">Move-out feedback</h2>
+      <p class="dialog-copy" id="moveout-tenant-label"></p>
+      <form id="renter-moveout-form" hidden>
+        <label class="field">
+          <span>Move-out date</span>
+          <input name="movedOutOn" type="date" required />
+        </label>
+        <fieldset class="moveout-fieldset">
+          <legend>Renter feedback</legend>
+          <p class="moveout-fieldset-copy">The renter can choose not to share a reason. Do not enter sensitive personal details.</p>
+          <label class="field">
+            <span>Why are you leaving?</span>
+            <select name="reason" required>
+              <option value="">Choose a reason</option>
+              <option value="rent-cost">Rent or housing costs</option>
+              <option value="maintenance">Repairs or property condition</option>
+              <option value="work-study-relocation">Moving for work, study, or location</option>
+              <option value="lease-ended">Lease or agreed term ended</option>
+              <option value="safety-comfort">Comfort or safety concern</option>
+              <option value="personal-circumstances">Personal circumstances (no details needed)</option>
+              <option value="other">Other</option>
+              <option value="prefer-not-to-say">Prefer not to say</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Your own words about the rental experience <small>optional</small></span>
+            <textarea name="feedback" rows="5" maxlength="1200" placeholder="Write what went well or could improve. Please avoid sensitive personal details."></textarea>
+          </label>
+        </fieldset>
+        <p class="reference-consent-disclaimer">This response is saved in the owner’s browser and is not private from the owner. The prototype cannot verify who entered it or support a private renter submission.</p>
+        <div class="dialog-actions">
+          <button class="button button-secondary cancel-moveout" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save renter form</button>
+        </div>
+        <p class="form-feedback" id="renter-moveout-feedback" role="status" aria-live="polite"></p>
+      </form>
+
+      <form id="owner-moveout-form" hidden>
+        <label class="field">
+          <span>Move-out date</span>
+          <input name="movedOutOn" type="date" required />
+        </label>
+        <fieldset class="moveout-fieldset">
+          <legend>Owner record</legend>
+          <p class="moveout-fieldset-copy">If the owner requested move-out, record the tenancy-related reason and verifiable facts only.</p>
+          <label class="field">
+            <span>Owner’s reason</span>
+            <select name="reason" required>
+              <option value="">Choose a reason</option>
+              <option value="tenant-initiated">Tenant initiated; no owner request</option>
+              <option value="agreed-end">Tenancy ended by agreement</option>
+              <option value="property-use">Property needed for owner use or renovation</option>
+              <option value="documented-rent-lease">Documented rent or lease-term issue</option>
+              <option value="documented-property">Documented property-condition issue</option>
+              <option value="other-factual">Other factual tenancy-related reason</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Owner’s statement in your own words <small>optional</small></span>
+            <textarea name="facts" rows="5" maxlength="1200" placeholder="Describe the tenancy-related reason with specific dates or documented examples. Avoid habits, personal labels, or unsupported claims."></textarea>
+          </label>
+        </fieldset>
+        <p class="reference-consent-disclaimer">This owner-entered response is stored locally and is not independently verified. Keep it factual; do not use it as a renter rating or housing-screening score.</p>
+        <div class="dialog-actions">
+          <button class="button button-secondary cancel-moveout" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save owner form</button>
+        </div>
+        <p class="form-feedback" id="owner-moveout-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+  </body>
+</html>
