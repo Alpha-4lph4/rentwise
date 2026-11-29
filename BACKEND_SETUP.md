@@ -1,0 +1,47 @@
+# Supabase setup
+
+Rentwise uses Supabase Auth and a tenant-record table. Browser clients use only
+the project's publishable/anon key; never put a `service_role` or secret key in
+this app.
+
+## Configure the database
+
+1. Open the Supabase project's SQL Editor.
+2. Run the contents of `supabase/schema.sql`.
+3. Keep Row Level Security enabled on `public.rentwise_tenants`. The migration
+   adds owner-only policies and an authenticated-only synchronization function.
+
+## Configure the browser app
+
+`supabase-config.js` is local and ignored by Git. It contains the Project URL
+and publishable key. For another checkout, copy `supabase-config.example.js` to
+`supabase-config.js` and fill in those two values.
+
+Serve the site over localhost (for example, with VS Code Live Server); do not
+open it using a `file://` URL. In Supabase Authentication settings, enable the
+sign-in method you intend to use and add the local and deployed app URLs to the
+allowed redirect URLs.
+
+The app prompts before importing any existing browser-only tenant records into
+a new account. Use test data first and verify separate accounts cannot see one
+another's records before storing real renter information.
+
+## Deploy for public use with Cloudflare Pages
+
+The site is static HTML/CSS/JavaScript. In Cloudflare Pages, connect the
+GitHub repository and configure:
+
+- Framework preset: **None**
+- Build command: `node scripts/build.mjs`
+- Build output directory: `dist`
+- Build variables: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`
+
+The build creates `dist/supabase-config.js` from those variables; the local
+config is not committed. The publishable key is intended for browser use and
+will be visible in the deployed JavaScript. Row Level Security protects the
+data; never use a `service_role` or secret key here.
+
+After the first deploy, add the Cloudflare Pages URL to Supabase Authentication
+URL Configuration as the Site URL and an allowed redirect URL. Test signup,
+email confirmation, data persistence, and isolation between two accounts
+before sharing the link. Free-plan limits and terms can change.

@@ -12,10 +12,43 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body class="easy-read">
-    <div class="app-shell">
+    <section class="auth-screen" id="auth-view" aria-labelledby="auth-title">
+      <div class="auth-card">
+        <a class="brand auth-brand" href="#" aria-label="Rentwise home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3.5 10.2 12 3.5l8.5 6.7v9.3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-9.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M9 20.5v-6a3 3 0 0 1 6 0v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>rentwise</span>
+        </a>
+        <p class="eyebrow">PERSONAL WORKSPACE</p>
+        <h1 id="auth-title">Sign in to Rentwise</h1>
+        <p class="panel-intro">Create an account or sign in to access your private rental records.</p>
+        <form id="auth-form">
+          <label class="field">
+            <span>Email</span>
+            <input id="auth-email" type="email" autocomplete="email" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="auth-password" type="password" autocomplete="current-password" required />
+          </label>
+          <div class="form-buttons auth-buttons">
+            <button class="button button-primary" id="sign-in-button" type="submit">Sign in</button>
+            <button class="button button-secondary" id="sign-up-button" type="button">Create account</button>
+          </div>
+          <p class="form-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    <div class="app-shell" id="app-shell" hidden>
       <header class="topbar">
         <a class="brand" href="#" aria-label="Rentwise home">
           <span class="brand-mark" aria-hidden="true">
@@ -33,8 +66,8 @@
           <button class="nav-link" type="button" data-view="moveout">Move-out feedback</button>
         </nav>
         <div class="topbar-right">
-          <span class="demo-label"><span></span> Personal workspace</span>
-          <button class="avatar" type="button" aria-label="Account">A</button>
+          <span class="demo-label" id="account-email"></span>
+          <button class="tool-button" id="sign-out-button" type="button">Sign out</button>
         </div>
       </header>
 
@@ -199,7 +232,7 @@
                 <summary>Optional notes and reminder settings</summary>
                 <div class="optional-settings-content">
                   <label class="field notes-field">
-                    <span>Owner-only notes <small>stored only in this browser</small></span>
+                    <span>Owner-only notes <small>private to your account</small></span>
                     <textarea name="notes" rows="2" maxlength="1000" placeholder="Factual reminders for yourself; avoid sensitive details."></textarea>
                   </label>
                   <div class="field-row reminder-settings">
@@ -239,7 +272,7 @@
               <span class="privacy-icon" aria-hidden="true">
                 <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 7v3.5m0 2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
               </span>
-              <p><strong>Prototype only.</strong> Data stays in this browser but is not encrypted or account-protected. Don’t enter Aadhaar, bank, or other sensitive ID numbers.</p>
+              <p><strong>Private workspace.</strong> Tenant records are saved to your Supabase account. Don’t store Aadhaar numbers, bank details, or copies of identity documents.</p>
             </div>
           </aside>
 
@@ -296,7 +329,7 @@
             </span>
             <div>
               <strong>Factual references only — not a character assessment</strong>
-              <p>Rentwise cannot determine whether a renter is “good” or infer alcohol or drug use. Record only verifiable tenancy facts, such as payment history or documented property condition. Do not record health, lifestyle, substance-use details, speculation, or “good/bad” labels. References are not shared with other owners; renter review and dispute tools are not available. Do not use this prototype to make housing decisions.</p>
+              <p>Rentwise cannot determine whether a renter is “good” or infer alcohol or drug use. Record only verifiable tenancy facts, such as payment history or documented property condition. Do not record health, lifestyle, substance-use details, speculation, or “good/bad” labels. Records are private to your account and are not shared with other landlords. Renter review and dispute tools are not available; do not use these records to make housing decisions.</p>
             </div>
           </div>
 
@@ -343,7 +376,7 @@
             </span>
             <div>
               <strong>Do not upload ID copies or renter face photos</strong>
-              <p>This prototype has no encryption or account protection. It stores only the ID type and check date you enter. For room handover photos, photograph the room without people; secure photo storage is a future feature.</p>
+              <p>Identity-check records are saved to your account, but Rentwise does not perform government or identity-provider verification. Store only the ID type and check date; never enter an ID number or upload a document copy or renter photo.</p>
             </div>
           </div>
 
@@ -386,8 +419,8 @@
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 7v3.5m0 2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
             </span>
             <div>
-              <strong>Prototype only — responses are not private or verified</strong>
-              <p>Each form is saved separately in this browser and can be seen by its owner. This demo cannot verify who completed either form. Keep notes factual and tenancy-related; do not record health, lifestyle, alcohol/drug use, habits, speculation, or character judgments. Private renter submissions need accounts and a backend.</p>
+              <strong>Owner workspace — responses are not independently verified</strong>
+              <p>Both forms are saved to the signed-in owner’s account and are visible to that owner. Rentwise cannot verify who completed either form or provide a private renter submission. Keep notes factual and tenancy-related; do not record health, lifestyle, alcohol/drug use, habits, speculation, or character judgments.</p>
             </div>
           </div>
 
@@ -565,7 +598,7 @@
           <input name="consentConfirmed" type="checkbox" required />
           <span>I confirm the renter explicitly agreed to this reference being shared with the named recipient.</span>
         </label>
-        <p class="reference-consent-disclaimer">This is an owner-entered consent record only; Rentwise does not verify consent. Saving does not share the reference. Renter review, response, and dispute tools are not available in this prototype.</p>
+        <p class="reference-consent-disclaimer">This is an owner-entered consent record only; Rentwise does not verify consent. Saving does not share the reference. Renter review, response, and dispute tools are not available.</p>
         <div class="dialog-actions">
           <button class="button button-secondary cancel-reference" type="button">Cancel</button>
           <button class="button button-primary" type="submit">Save private record</button>
@@ -624,7 +657,7 @@
           <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
         </button>
       </div>
-      <p class="eyebrow">SEPARATE FORMS · LOCAL DEMO</p>
+      <p class="eyebrow">SEPARATE FORMS · OWNER WORKSPACE</p>
       <h2 id="moveout-dialog-title">Move-out feedback</h2>
       <p class="dialog-copy" id="moveout-tenant-label"></p>
       <form id="renter-moveout-form" hidden>
@@ -654,7 +687,7 @@
             <textarea name="feedback" rows="5" maxlength="1200" placeholder="Write what went well or could improve. Please avoid sensitive personal details."></textarea>
           </label>
         </fieldset>
-        <p class="reference-consent-disclaimer">This response is saved in the owner’s browser and is not private from the owner. The prototype cannot verify who entered it or support a private renter submission.</p>
+        <p class="reference-consent-disclaimer">This response is saved to the owner’s account and is visible to that owner. Rentwise cannot verify who entered it or support a private renter submission.</p>
         <div class="dialog-actions">
           <button class="button button-secondary cancel-moveout" type="button">Cancel</button>
           <button class="button button-primary" type="submit">Save renter form</button>
@@ -687,7 +720,7 @@
             <textarea name="facts" rows="5" maxlength="1200" placeholder="Describe the tenancy-related reason with specific dates or documented examples. Avoid habits, personal labels, or unsupported claims."></textarea>
           </label>
         </fieldset>
-        <p class="reference-consent-disclaimer">This owner-entered response is stored locally and is not independently verified. Keep it factual; do not use it as a renter rating or housing-screening score.</p>
+        <p class="reference-consent-disclaimer">This owner-entered response is saved to the owner’s account and is not independently verified. Keep it factual; do not use it as a renter rating or housing-screening score.</p>
         <div class="dialog-actions">
           <button class="button button-secondary cancel-moveout" type="button">Cancel</button>
           <button class="button button-primary" type="submit">Save owner form</button>

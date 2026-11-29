@@ -33,9 +33,9 @@ const LANGUAGE_CONTENT = {
     status: ["Playing audio.", "Audio stopped.", "This device does not support spoken audio.", "Audio could not play. Check the device voice settings.", "This device has no voice for {{language}}. Install a {{language}} text-to-speech voice in device settings, then reload Rentwise."],
     guides: [
       "To add a renter, enter their name, phone number, property, rent, and due date on this page. Then tap Add tenant. Review a rent message before sharing it.",
-      "Renter references are private notes for a named recipient. Use only facts you can verify. This prototype does not share them with other owners.",
+      "Renter references are private to your account and are not shared with other owners. Use only verifiable tenancy facts.",
       "Record only the type of identity document viewed and the date. Never enter an ID number or upload an ID copy or renter photo.",
-      "There are separate renter and owner move-out forms. The renter can choose a reason or prefer not to say. The owner should record tenancy facts only. Both forms are visible to the owner of this browser.",
+      "There are separate renter and owner move-out forms. The renter can choose a reason or prefer not to say. The owner should record tenancy facts only. Both forms are visible to the signed-in owner.",
     ],
   },
   hi: {
@@ -141,7 +141,7 @@ const TENANT_FORM_COPY = {
     },
     hints: {
       phone: "for your reference",
-      notes: "stored only in this browser",
+      notes: "private to your account",
       autoRenew: "Creates next month after full payment",
     },
   },
@@ -166,7 +166,7 @@ const TENANT_FORM_COPY = {
     },
     hints: {
       phone: "आपके लिए",
-      notes: "केवल इस ब्राउज़र में सहेजा जाता है",
+      notes: "आपके खाते में निजी रूप से सहेजा जाता है",
       autoRenew: "पूरा किराया मिलने के बाद अगले महीने की तारीख बनाता है",
     },
   },
@@ -191,7 +191,7 @@ const TENANT_FORM_COPY = {
     },
     hints: {
       phone: "உங்கள் குறிப்புக்காக",
-      notes: "இந்த உலாவியில் மட்டும் சேமிக்கப்படும்",
+      notes: "உங்கள் கணக்கில் தனிப்பட்ட முறையில் சேமிக்கப்படும்",
       autoRenew: "முழு வாடகை கிடைத்த பிறகு அடுத்த மாதத்தை உருவாக்கும்",
     },
   },
@@ -216,7 +216,7 @@ const TENANT_FORM_COPY = {
     },
     hints: {
       phone: "మీ సూచన కోసం",
-      notes: "ఈ బ్రౌజర్‌లో మాత్రమే భద్రపరచబడుతుంది",
+      notes: "మీ ఖాతాలో ప్రైవేట్‌గా భద్రపరచబడుతుంది",
       autoRenew: "పూర్తి అద్దె చెల్లించిన తర్వాత వచ్చే నెలను సృష్టిస్తుంది",
     },
   },
@@ -241,7 +241,7 @@ const TENANT_FORM_COPY = {
     },
     hints: {
       phone: "আপনার তথ্যের জন্য",
-      notes: "শুধু এই ব্রাউজারেই সংরক্ষিত",
+      notes: "আপনার অ্যাকাউন্টে ব্যক্তিগতভাবে সংরক্ষিত",
       autoRenew: "পুরো ভাড়া পাওয়ার পর পরের মাসের তারিখ তৈরি করে",
     },
   },
@@ -266,7 +266,7 @@ const TENANT_FORM_COPY = {
     },
     hints: {
       phone: "तुमच्या माहितीसाठी",
-      notes: "फक्त या ब्राउझरमध्ये साठवले जाते",
+      notes: "तुमच्या खात्यात खाजगीरीत्या साठवले जाते",
       autoRenew: "पूर्ण भाडे मिळाल्यावर पुढील महिन्याची नोंद तयार करते",
     },
   },
@@ -309,6 +309,16 @@ const storageFeedback = document.querySelector("#storage-feedback");
 const formFeedback = document.querySelector("#form-feedback");
 const copyFeedback = document.querySelector("#copy-feedback");
 const optionalSettings = document.querySelector("#optional-settings");
+const authView = document.querySelector("#auth-view");
+const appShell = document.querySelector("#app-shell");
+const authForm = document.querySelector("#auth-form");
+const authEmailInput = document.querySelector("#auth-email");
+const authPasswordInput = document.querySelector("#auth-password");
+const authFeedback = document.querySelector("#auth-feedback");
+const signInButton = document.querySelector("#sign-in-button");
+const signUpButton = document.querySelector("#sign-up-button");
+const signOutButton = document.querySelector("#sign-out-button");
+const accountEmail = document.querySelector("#account-email");
 let storageLoadFailed = false;
 let editingTenantId = null;
 let activePaymentTenantId = null;
@@ -319,8 +329,16 @@ let activeMoveOutParty = null;
 let selectedLanguage = "en";
 let guidedTourActive = false;
 let speechRequestId = 0;
-let tenants = loadTenants();
+let needsLanguageChoice = false;
+let legacyTenants = loadTenants();
+let legacyDataLoadFailed = storageLoadFailed;
+storageLoadFailed = false;
+let tenants = [];
 let onboardingState = loadOnboardingState();
+let supabaseClient = null;
+let activeUserId = null;
+let backendLoadGeneration = 0;
+let cloudSnapshot = new Map();
 
 function setSpeechFeedback(message) {
   const feedback = languageDialog.open ? languageFeedback : speechFeedback;
@@ -535,18 +553,133 @@ function loadTenants() {
   }
 }
 
-function saveTenants() {
-  if (storageLoadFailed) return false;
+async function saveTenants() {
+  if (storageLoadFailed || !supabaseClient || !activeUserId) return false;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tenants));
+    const nextSnapshot = new Map(tenants.map((tenant) => [tenant.id, JSON.stringify(tenant)]));
+    const changedTenants = tenants.filter(
+      (tenant) => cloudSnapshot.get(tenant.id) !== nextSnapshot.get(tenant.id),
+    );
+    const deletedIds = [...cloudSnapshot.keys()].filter((id) => !nextSnapshot.has(id));
+
+    if (changedTenants.length > 0 || deletedIds.length > 0) {
+      const { error } = await supabaseClient.rpc("sync_rentwise_tenants", {
+        p_tenants: changedTenants,
+        p_deleted_ids: deletedIds,
+      });
+      if (error) throw error;
+    }
+
+    cloudSnapshot = nextSnapshot;
     storageFeedback.textContent = "";
     return true;
   } catch (error) {
     storageFeedback.textContent =
-      "Your changes couldn’t be saved in this browser. Check available storage and try again.";
-    console.error("Unable to save tenant data:", error);
+      "Your changes couldn’t be saved to your account. Check your connection and database setup, then try again.";
+    console.error("Unable to save tenant data to Supabase:", error);
     return false;
   }
+}
+
+async function activateSession(session) {
+  const user = session?.user ?? null;
+  const userId = user?.id ?? null;
+  if (userId && userId === activeUserId) return;
+
+  const generation = ++backendLoadGeneration;
+  activeUserId = userId;
+  authView.hidden = false;
+  appShell.hidden = true;
+
+  if (!user) {
+    tenants = [];
+    cloudSnapshot = new Map();
+    accountEmail.textContent = "";
+    authFeedback.textContent = "";
+    render();
+    return;
+  }
+
+  authFeedback.textContent = "Loading your private workspace…";
+  accountEmail.textContent = user.email ?? "Signed in";
+  try {
+    const { data, error } = await supabaseClient
+      .from("rentwise_tenants")
+      .select("id, payload")
+      .order("id");
+    if (error) throw error;
+    if (generation !== backendLoadGeneration) return;
+
+    tenants = normalizeTenantList(data.map((row) => row.payload));
+    cloudSnapshot = new Map(tenants.map((tenant) => [tenant.id, JSON.stringify(tenant)]));
+    storageLoadFailed = false;
+
+    if (tenants.length === 0 && legacyTenants.length > 0) {
+      const importLegacy = window.confirm(
+        `This account has no tenant records. Import ${legacyTenants.length} record(s) saved in this browser?`,
+      );
+      if (importLegacy) {
+        tenants = normalizeTenantList(legacyTenants);
+        if (!(await saveTenants())) {
+          tenants = [];
+          cloudSnapshot = new Map();
+          throw new Error("The browser records could not be uploaded.");
+        }
+        window.localStorage.removeItem(STORAGE_KEY);
+        legacyTenants = [];
+      }
+    }
+
+    if (generation !== backendLoadGeneration) return;
+    storageFeedback.textContent = legacyDataLoadFailed
+      ? "Your browser’s previous data could not be read. Your cloud account is still available."
+      : "";
+    authView.hidden = true;
+    appShell.hidden = false;
+    render();
+    if (needsLanguageChoice) languageDialog.showModal();
+    else maybeShowOnboarding();
+  } catch (error) {
+    if (generation !== backendLoadGeneration) return;
+    activeUserId = null;
+    tenants = [];
+    cloudSnapshot = new Map();
+    authFeedback.textContent =
+      "Couldn’t load your account data. Check your connection and run supabase/schema.sql in the project SQL Editor.";
+    console.error("Unable to load tenant data from Supabase:", error);
+  }
+}
+
+async function initializeBackend() {
+  const config = window.RENTWISE_SUPABASE_CONFIG;
+  if (!window.supabase?.createClient) {
+    authFeedback.textContent = "Couldn’t load the Supabase client. Check your internet connection and reload.";
+    signInButton.disabled = true;
+    signUpButton.disabled = true;
+    return;
+  }
+  if (!config?.url || !config?.anonKey) {
+    authFeedback.textContent =
+      "Supabase isn’t configured. Copy supabase-config.example.js to supabase-config.js and add your project URL and publishable key.";
+    signInButton.disabled = true;
+    signUpButton.disabled = true;
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(config.url, config.anonKey);
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    window.setTimeout(() => {
+      void activateSession(session);
+    }, 0);
+  });
+
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    authFeedback.textContent = "Couldn’t check your sign-in session. Reload and try again.";
+    console.error("Unable to check Supabase session:", error);
+    return;
+  }
+  await activateSession(data.session);
 }
 
 function formatCurrency(amount) {
@@ -668,6 +801,7 @@ function applyLanguage() {
 function setLanguage(language) {
   if (!Object.hasOwn(LANGUAGE_CONTENT, language)) return;
   selectedLanguage = language;
+  needsLanguageChoice = false;
   applyLanguage();
   try {
     window.localStorage.setItem(LANGUAGE_KEY, language);
@@ -786,9 +920,8 @@ function maybeShowOnboarding() {
 function initializeLanguage() {
   const savedLanguage = loadPreferredLanguage();
   selectedLanguage = savedLanguage ?? "en";
+  needsLanguageChoice = !savedLanguage;
   applyLanguage();
-  if (!savedLanguage) languageDialog.showModal();
-  else maybeShowOnboarding();
 }
 
 function nextDueDate(dateString, dueDay) {
@@ -1463,7 +1596,7 @@ function openPaymentDialog(tenant) {
   paymentDialog.showModal();
 }
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   formFeedback.textContent = "";
   const formData = new FormData(form);
@@ -1509,7 +1642,7 @@ form.addEventListener("submit", (event) => {
     tenant.dueDate = getCurrentInvoice(tenant).dueDate;
     tenant.status = isInvoicePaid(getCurrentInvoice(tenant)) ? "paid" : "due";
 
-    if (!saveTenants()) {
+    if (!(await saveTenants())) {
       tenants = previousTenants;
       render();
       return;
@@ -1539,7 +1672,7 @@ form.addEventListener("submit", (event) => {
     invoices: [createInvoice(dueDate, rent)],
   };
   tenants.unshift(tenant);
-  if (!saveTenants()) {
+  if (!(await saveTenants())) {
     tenants.shift();
     return;
   }
@@ -1619,7 +1752,7 @@ listenPageButton.addEventListener("click", playPageGuide);
 guidedTourButton.addEventListener("click", playGuidedTour);
 stopAudioButton.addEventListener("click", stopSpokenHelp);
 
-tenantList.addEventListener("click", (event) => {
+tenantList.addEventListener("click", async (event) => {
   const actionButton = event.target.closest("[data-action]");
   if (!actionButton) return;
   const card = actionButton.closest("[data-tenant-id]");
@@ -1638,13 +1771,13 @@ tenantList.addEventListener("click", (event) => {
     if (!window.confirm(`Remove ${tenant.name} and all their tenant data, including payment history, notes, references, identity checks, and move-out feedback?`)) return;
     const previousTenants = tenants;
     tenants = tenants.filter((item) => item.id !== tenant.id);
-    if (!saveTenants()) tenants = previousTenants;
+    if (!(await saveTenants())) tenants = previousTenants;
     else if (editingTenantId === tenant.id) setFormMode();
     render();
   }
 });
 
-referenceList.addEventListener("click", (event) => {
+referenceList.addEventListener("click", async (event) => {
   const actionButton = event.target.closest("[data-action]");
   if (!actionButton) return;
   const card = actionButton.closest("[data-tenant-id]");
@@ -1657,7 +1790,7 @@ referenceList.addEventListener("click", (event) => {
     if (!window.confirm(`Delete the private reference for ${tenant.name}?`)) return;
     const previousTenants = JSON.parse(JSON.stringify(tenants));
     tenant.reference = null;
-    if (!saveTenants()) {
+    if (!(await saveTenants())) {
       tenants = previousTenants;
       document.querySelector("#reference-feedback").textContent = storageFeedback.textContent;
     } else {
@@ -1667,7 +1800,7 @@ referenceList.addEventListener("click", (event) => {
   }
 });
 
-verificationList.addEventListener("click", (event) => {
+verificationList.addEventListener("click", async (event) => {
   const actionButton = event.target.closest("[data-action]");
   if (!actionButton) return;
   const card = actionButton.closest("[data-tenant-id]");
@@ -1680,7 +1813,7 @@ verificationList.addEventListener("click", (event) => {
     if (!window.confirm(`Delete the identity-check record for ${tenant.name}?`)) return;
     const previousTenants = JSON.parse(JSON.stringify(tenants));
     tenant.verification = null;
-    if (!saveTenants()) {
+    if (!(await saveTenants())) {
       tenants = previousTenants;
       document.querySelector("#verification-feedback").textContent = storageFeedback.textContent;
     } else {
@@ -1690,7 +1823,7 @@ verificationList.addEventListener("click", (event) => {
   }
 });
 
-moveOutList.addEventListener("click", (event) => {
+moveOutList.addEventListener("click", async (event) => {
   const actionButton = event.target.closest("[data-action]");
   if (!actionButton) return;
   const card = actionButton.closest("[data-tenant-id]");
@@ -1705,7 +1838,7 @@ moveOutList.addEventListener("click", (event) => {
     if (!window.confirm(`Delete the move-out form for ${tenant.name}?`)) return;
     const previousTenants = JSON.parse(JSON.stringify(tenants));
     tenant.moveOutFeedback = null;
-    if (!saveTenants()) {
+    if (!(await saveTenants())) {
       tenants = previousTenants;
       document.querySelector("#moveout-feedback").textContent = storageFeedback.textContent;
     } else {
@@ -1715,7 +1848,7 @@ moveOutList.addEventListener("click", (event) => {
   }
 });
 
-referenceForm.addEventListener("submit", (event) => {
+referenceForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const tenant = tenants.find((item) => item.id === activeReferenceTenantId);
   if (!tenant) return;
@@ -1752,7 +1885,7 @@ referenceForm.addEventListener("submit", (event) => {
     consentConfirmed,
     statement,
   };
-  if (!saveTenants()) {
+  if (!(await saveTenants())) {
     tenants = previousTenants;
     feedback.textContent = storageFeedback.textContent;
     return;
@@ -1761,10 +1894,10 @@ referenceForm.addEventListener("submit", (event) => {
   referenceDialog.close();
   renderReferences();
   document.querySelector("#reference-feedback").textContent =
-    "Private reference saved locally. It has not been shared.";
+    "Private reference saved to your account. It has not been shared.";
 });
 
-verificationForm.addEventListener("submit", (event) => {
+verificationForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const tenant = tenants.find((item) => item.id === activeVerificationTenantId);
   if (!tenant) return;
@@ -1787,7 +1920,7 @@ verificationForm.addEventListener("submit", (event) => {
 
   const previousTenants = JSON.parse(JSON.stringify(tenants));
   tenant.verification = { documentType, checkedOn, tenantAware };
-  if (!saveTenants()) {
+  if (!(await saveTenants())) {
     tenants = previousTenants;
     feedback.textContent = storageFeedback.textContent;
     return;
@@ -1799,7 +1932,7 @@ verificationForm.addEventListener("submit", (event) => {
     "Owner-entered check saved. No ID number or document copy was stored.";
 });
 
-function saveMoveOutResponse(party, event) {
+async function saveMoveOutResponse(party, event) {
   event.preventDefault();
   if (activeMoveOutParty !== party) return;
   const tenant = tenants.find((item) => item.id === activeMoveOutTenantId);
@@ -1838,7 +1971,7 @@ function saveMoveOutResponse(party, event) {
     owner: savedFeedback.owner ?? null,
     [party]: response,
   };
-  if (!saveTenants()) {
+  if (!(await saveTenants())) {
     tenants = previousTenants;
     feedback.textContent = storageFeedback.textContent;
     return;
@@ -1847,13 +1980,13 @@ function saveMoveOutResponse(party, event) {
   moveOutDialog.close();
   renderMoveOut();
   document.querySelector("#moveout-feedback").textContent =
-    `${party === "renter" ? "Renter" : "Owner"} form saved locally. It is not private or verified.`;
+    `${party === "renter" ? "Renter" : "Owner"} form saved to the owner’s account. It is not independently verified.`;
 }
 
 renterMoveOutForm.addEventListener("submit", (event) => saveMoveOutResponse("renter", event));
 ownerMoveOutForm.addEventListener("submit", (event) => saveMoveOutResponse("owner", event));
 
-paymentForm.addEventListener("submit", (event) => {
+paymentForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const tenant = tenants.find((item) => item.id === activePaymentTenantId);
   if (!tenant) return;
@@ -1878,7 +2011,7 @@ paymentForm.addEventListener("submit", (event) => {
   tenant.dueDate = getCurrentInvoice(tenant).dueDate;
   tenant.status = isInvoicePaid(getCurrentInvoice(tenant)) ? "paid" : "due";
 
-  if (!saveTenants()) {
+  if (!(await saveTenants())) {
     tenants = previousTenants;
     const restoredTenant = tenants.find((item) => item.id === activePaymentTenantId);
     if (restoredTenant) openPaymentDialog(restoredTenant);
@@ -1983,7 +2116,7 @@ importFile.addEventListener("change", async () => {
     const previousStorageLoadFailed = storageLoadFailed;
     tenants = importedTenants;
     storageLoadFailed = false;
-    if (!saveTenants()) {
+    if (!(await saveTenants())) {
       tenants = previousTenants;
       storageLoadFailed = previousStorageLoadFailed;
       render();
@@ -2002,5 +2135,73 @@ importFile.addEventListener("change", async () => {
   }
 });
 
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabaseClient) return;
+  authFeedback.textContent = "";
+  signInButton.disabled = true;
+  signUpButton.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: authEmailInput.value.trim(),
+      password: authPasswordInput.value,
+    });
+    if (error) throw error;
+    authFeedback.textContent = "Signing in…";
+  } catch (error) {
+    authFeedback.textContent = error.message || "Couldn’t sign in. Check your email and password.";
+    console.error("Unable to sign in:", error);
+  } finally {
+    signInButton.disabled = false;
+    signUpButton.disabled = false;
+  }
+});
+
+signUpButton.addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  if (!authForm.reportValidity()) return;
+  if (authPasswordInput.value.length < 8) {
+    authFeedback.textContent = "Choose a password with at least 8 characters.";
+    return;
+  }
+  authFeedback.textContent = "";
+  signInButton.disabled = true;
+  signUpButton.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: authEmailInput.value.trim(),
+      password: authPasswordInput.value,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    if (error) throw error;
+    authFeedback.textContent = data.session
+      ? "Account created. Loading your workspace…"
+      : "Account created. Check your email to confirm it, then sign in.";
+  } catch (error) {
+    authFeedback.textContent = error.message || "Couldn’t create your account.";
+    console.error("Unable to create account:", error);
+  } finally {
+    signInButton.disabled = false;
+    signUpButton.disabled = false;
+  }
+});
+
+signOutButton.addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    storageFeedback.textContent = "Couldn’t sign out. Please try again.";
+    console.error("Unable to sign out:", error);
+  }
+});
+
 initializeLanguage();
 render();
+void initializeBackend().catch((error) => {
+  authFeedback.textContent = "Rentwise couldn’t initialize its backend. Reload and try again.";
+  signInButton.disabled = true;
+  signUpButton.disabled = true;
+  console.error("Unable to initialize the Supabase backend:", error);
+});

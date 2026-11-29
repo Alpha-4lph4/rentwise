@@ -2029,3 +2029,43 @@ input[type="date"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+.auth-screen {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px;
+  place-items: center;
+}
+
+.auth-card {
+  width: min(440px, 100%);
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 18px 50px rgb(41 42 53 / 8%);
+}
+
+.auth-brand {
+  margin-bottom: 32px;
+}
+
+.auth-card h1 {
+  margin: 8px 0;
+  font-family: Manrope, sans-serif;
+  font-size: 28px;
+}
+
+.auth-buttons {
+  margin-top: 20px;
+}
+
+.auth-buttons .button {
+  flex: 1;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 24px;
+  }
+}
