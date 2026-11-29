@@ -1378,6 +1378,9 @@ input[type="date"] {
 }
 
 .payment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   padding-top: 7px;
   border-top: 1px solid #f0eff2;
 }
@@ -1391,6 +1394,201 @@ input[type="date"] {
   flex: 0 0 auto;
   color: #4b8069;
   font-size: 10px;
+}
+
+.payment-row-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.payment-row .payment-verification-status {
+  margin-right: auto;
+  color: #4b8069;
+  font-size: 9px;
+}
+
+.payment-row-actions button {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+}
+
+.payment-row-actions button:hover {
+  color: var(--ink);
+  background: #f8f7fa;
+}
+
+.payment-invite-section,
+.payment-review-section {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+.payment-invite-section h3,
+.payment-review-section h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.payment-review-card {
+  margin-top: 9px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fcfbfd;
+  font-size: 11px;
+}
+
+.payment-review-card p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+
+.payment-review-card a {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.payment-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.invite-link-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.invite-link-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 10px;
+}
+
+.renter-screen {
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+.renter-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px max(24px, calc((100% - 1040px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.renter-main {
+  width: min(760px, calc(100% - 32px));
+  margin: 36px auto;
+}
+
+.renter-main h1 {
+  margin: 8px 0;
+  font-family: Manrope, sans-serif;
+}
+
+.renter-tenancy-card {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.renter-tenancy-card h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.renter-tenancy-card p {
+  color: var(--muted);
+}
+
+.renter-balance {
+  font-weight: 700;
+}
+
+.renter-payment-form,
+.renter-identity-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.identity-proof-manager {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.identity-proof-manager h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.identity-proof-item {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.identity-proof-item p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.renter-submission-list {
+  display: grid;
+  gap: 7px;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.renter-payment-confirmation-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.renter-payment-confirmation-list li {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.renter-payment-confirmation-list li > p {
+  margin: 0 0 7px;
+}
+
+.renter-payment-confirmation-list .payment-confirmation-status {
+  color: #4b8069;
+  font-size: 12px;
 }
 
 .no-payments {
@@ -2062,6 +2260,22 @@ input[type="date"] {
 
 .auth-buttons .button {
   flex: 1;
+}
+
+.role-choice-buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.role-choice-buttons .button {
+  width: 100%;
+}
+
+.auth-role-help {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .auth-link {

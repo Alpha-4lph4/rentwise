@@ -47,3 +47,30 @@ email confirmation, password recovery, data persistence, and isolation between
 two accounts before sharing the link. Password recovery redirects to the current
 site origin, so keep both local and deployed URLs in the allowed redirect list.
 Free-plan limits and terms can change.
+
+## Enable renter payment review
+
+After `supabase/schema.sql` has been run, run `supabase/payment_review.sql` in
+the Supabase SQL Editor. It creates invite-only renter access, pending payment
+reviews, and a private receipt bucket with a 5 MB limit for JPG, PNG, WebP, and
+PDF files. No service-role key is needed in the browser.
+
+Then run `supabase/payment_confirmations.sql`. It lets renters optionally
+confirm owner-recorded or owner-approved payment amounts. Owner approval still
+updates rent status immediately; renter confirmation is an additional
+acknowledgement and does not change the balance.
+
+After that, run `supabase/identity_proofs.sql`. It creates a separate private
+bucket and owner/renter-scoped access for one consented identity document per
+tenancy. Documents remain until the owner deletes them; they are not public and
+are not automatically verified by Rentwise. Upload only when necessary and
+with the renter’s explicit consent, and follow applicable local law.
+
+For renter email confirmation links, add `https://YOUR-PAGES-DOMAIN/**` to the
+Supabase Authentication allowed redirect URLs. Keep the local development
+redirect there as well. Owners create a one-time invitation link from a
+tenant’s Payments dialog and share it privately; it expires after seven days.
+Submitted amounts do not affect rent status until the owner approves them.
+Approved and rejected receipts remain private until the owner deletes them.
+Accounts with both owner records and renter access can choose a workspace after
+sign-in; accounts with only one role open that workspace directly.

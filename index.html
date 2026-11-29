@@ -28,10 +28,15 @@
           </span>
           <span>rentwise</span>
         </a>
-        <p class="eyebrow">PERSONAL WORKSPACE</p>
-        <h1 id="auth-title">Sign in to Rentwise</h1>
-        <p class="panel-intro" id="auth-intro">Create an account or sign in to access your private rental records.</p>
-        <form id="auth-form">
+        <p class="eyebrow" id="auth-eyebrow">WELCOME</p>
+        <h1 id="auth-title">Choose how to sign in</h1>
+        <p class="panel-intro" id="auth-intro">Choose the workspace you need.</p>
+        <div class="role-choice-buttons auth-role-picker" id="auth-role-picker">
+          <button class="button button-primary" id="owner-sign-in-option" type="button">Owner sign in</button>
+          <button class="button button-secondary" id="renter-sign-in-option" type="button">Renter sign in</button>
+          <p class="auth-role-help">Owners can create an account. Renters need an invitation from their owner.</p>
+        </div>
+        <form id="auth-form" hidden>
           <label class="field">
             <span>Email</span>
             <input id="auth-email" type="email" autocomplete="email" required />
@@ -47,6 +52,7 @@
           </div>
           <p class="form-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
         </form>
+        <button class="auth-link" id="back-to-auth-choices" type="button" hidden>Back to owner or renter options</button>
         <form class="auth-recovery-form" id="password-recovery-form" hidden>
           <label class="field">
             <span>New password</span>
@@ -62,7 +68,50 @@
           </div>
           <p class="form-feedback" id="password-recovery-feedback" role="status" aria-live="polite"></p>
         </form>
+        <button class="auth-link" id="auth-sign-out-button" type="button" hidden>Sign out to try another account</button>
       </div>
+    </section>
+    <section class="auth-screen" id="workspace-choice-view" hidden aria-labelledby="workspace-choice-title">
+      <div class="auth-card">
+        <a class="brand auth-brand" href="#" aria-label="Rentwise home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3.5 10.2 12 3.5l8.5 6.7v9.3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-9.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M9 20.5v-6a3 3 0 0 1 6 0v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>rentwise</span>
+        </a>
+        <p class="eyebrow">CHOOSE WORKSPACE</p>
+        <h1 id="workspace-choice-title">How would you like to continue?</h1>
+        <p class="panel-intro">Signed in as <span id="workspace-choice-email"></span>. Choose the workspace you want to open.</p>
+        <div class="role-choice-buttons">
+          <button class="button button-primary" id="choose-owner-workspace" type="button">Open owner workspace</button>
+          <button class="button button-secondary" id="choose-renter-workspace" type="button">Open renter portal</button>
+        </div>
+        <p class="form-feedback" id="workspace-choice-feedback" role="status" aria-live="polite"></p>
+        <button class="auth-link" id="workspace-choice-sign-out" type="button">Sign out</button>
+      </div>
+    </section>
+    <section class="renter-screen" id="renter-view" hidden aria-labelledby="renter-title">
+      <header class="renter-topbar">
+        <a class="brand" href="#" aria-label="Rentwise home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 10.2 12 3.5l8.5 6.7v9.3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-9.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><path d="M9 20.5v-6a3 3 0 0 1 6 0v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+          </span>
+          <span>rentwise</span>
+        </a>
+        <span id="renter-account-email"></span>
+        <button class="tool-button" id="renter-sign-out-button" type="button">Sign out</button>
+      </header>
+      <main class="renter-main">
+        <p class="eyebrow">RENTER PAYMENT PORTAL</p>
+        <h1 id="renter-title">Your rental payments</h1>
+        <p class="panel-intro">Submit your payment details and receipt for the owner to review. Rent status changes only after approval.</p>
+        <p class="privacy-note">Payment receipts are for owner review. Identity documents are optional: upload only with your consent. They stay private to you and your owner until the owner deletes them. Never upload passwords or full bank statements.</p>
+        <p class="form-feedback" id="renter-page-feedback" role="status" aria-live="polite"></p>
+        <div id="renter-tenancies"></div>
+      </main>
     </section>
     <div class="app-shell" id="app-shell" hidden>
       <header class="topbar">
@@ -231,6 +280,15 @@
                 <span>Property / unit</span>
                 <input name="property" type="text" placeholder="e.g. Lakeview Apartments, 2B" maxlength="100" required />
               </label>
+              <label class="field">
+                <span>Optional identity proof <small>JPG, PNG, WebP, or PDF · up to 5 MB</small></span>
+                <input name="identityProof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+                <small>Only upload with the renter’s clear consent. The file stays private until you delete it.</small>
+              </label>
+              <label class="consent-confirmation">
+                <input name="identityProofConsent" type="checkbox" />
+                <span>The renter agreed to store this identity document and share it with me.</span>
+              </label>
               <div class="field-row">
                 <label class="field">
                   <span>Monthly rent</span>
@@ -269,7 +327,7 @@
                   </div>
                   <label class="field reminder-template-field">
                     <span>Reminder message template</span>
-                    <textarea name="reminderTemplate" rows="3" maxlength="500">Hi {{tenant}}, a friendly reminder that your rent of {{rent}} for {{property}} is due on {{dueDate}}. Please let me know once it’s paid. Thank you!</textarea>
+                    <textarea name="reminderTemplate" rows="3" maxlength="500">Hi {{tenant}}, I hope you’re doing well. This is a friendly reminder that the rent of {{rent}} for {{property}} is due on {{dueDate}}. Please arrange the payment by the due date and let me know once it’s done. If you’ve already paid, please disregard this message. If you have any questions or are facing a difficulty, please contact me so we can discuss it. Thank you!</textarea>
                     <small>Lead time is a preference only. Use {{tenant}}, {{rent}}, {{property}}, and {{dueDate}}. Messages are never sent automatically.</small>
                   </label>
                 </div>
@@ -288,7 +346,7 @@
               <span class="privacy-icon" aria-hidden="true">
                 <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 7v3.5m0 2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
               </span>
-              <p><strong>Private workspace.</strong> Tenant records are saved to your Supabase account. Don’t store Aadhaar numbers, bank details, or copies of identity documents.</p>
+              <p><strong>Request identity documents only when needed.</strong> If you ask a renter to provide one, they can upload it in their Renter workspace. You may upload a copy here only with their clear consent. The file stays private to the renter and owner until you delete it. Rentwise does not verify identities; follow local law and collect only what is necessary.</p>
             </div>
           </aside>
 
@@ -377,8 +435,8 @@
           <div class="page-heading">
             <div>
               <p class="eyebrow">MINIMAL ID CHECKS</p>
-              <h1 id="verification-title">Verify, without keeping copies.</h1>
-              <p class="heading-copy">Record that an owner checked an ID in person—without storing the number or image.</p>
+              <h1 id="verification-title">Review identity checks and private files.</h1>
+              <p class="heading-copy">Record a check and securely review any document the renter agreed to share.</p>
             </div>
             <span class="private-badge">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 8V6a5 5 0 0 1 10 0v2m-11 0h12v9H4V8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M10 11v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
@@ -391,8 +449,8 @@
               <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 5v4.4c0 4 2.8 6.7 6.5 8.1 3.7-1.4 6.5-4.1 6.5-8.1V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M10 7v3.5m0 2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
             </span>
             <div>
-              <strong>Do not upload ID copies or renter face photos</strong>
-              <p>Identity-check records are saved to your account, but Rentwise does not perform government or identity-provider verification. Store only the ID type and check date; never enter an ID number or upload a document copy or renter photo.</p>
+              <strong>Identity documents are sensitive</strong>
+              <p>If you request an identity document, the renter can upload it in their Renter workspace. You may upload a copy here only with the renter’s clear consent. Files are private to the renter and owner and remain until you delete them. Rentwise does not perform official identity verification. Follow local law and collect only what is needed.</p>
             </div>
           </div>
 
@@ -413,7 +471,7 @@
                 <svg viewBox="0 0 88 72" fill="none"><path d="m13 31 31-23 31 23v32a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V31Z" fill="#F0EEFA" stroke="#8478C5" stroke-width="2" stroke-linejoin="round" /><path d="M34 66V47a10 10 0 0 1 20 0v19" stroke="#8478C5" stroke-width="2" stroke-linecap="round" /><path d="M6 32 44 4l38 28" stroke="#8478C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </span>
               <h3 id="verification-empty-title">No tenants to verify yet</h3>
-              <p id="verification-empty-copy">Add a tenant first. Identity-check records store no ID number or document copy.</p>
+              <p id="verification-empty-copy">Add a tenant first. You can record a check and manage any consented private identity document.</p>
               <button class="button button-secondary" id="verification-go-dashboard" type="button">Go to dashboard</button>
             </div>
             <p class="storage-feedback" id="verification-feedback" role="status" aria-live="polite"></p>
@@ -500,7 +558,7 @@
           <strong>Ananya Rao</strong>
           <span>Greenview Flat 2B</span>
           <span>₹18,000 · Due on the 5th</span>
-          <p>Reminder draft: “Hi Ananya, a friendly reminder that your rent is due on the 5th.”</p>
+          <p>Reminder draft: “Hi Ananya, I hope you’re doing well. Your ₹18,000 rent for Greenview Flat 2B is due on the 5th. Please arrange the payment by then and let me know once it’s paid. Thank you!”</p>
         </div>
         <div class="onboarding-actions">
           <button class="button button-primary" id="onboarding-example-start" type="button">Set up my first rental</button>
@@ -550,6 +608,28 @@
       <h2 id="payment-title">Payments</h2>
       <p class="dialog-copy" id="payment-tenant-label"></p>
       <div class="payment-history" id="payment-history"></div>
+      <p class="dialog-copy">Recording or approving a payment marks it owner-confirmed. The renter can optionally confirm that the amount matches their records; this does not change rent status.</p>
+      <section class="payment-invite-section">
+        <h3>Invite renter to submit payments</h3>
+        <p class="dialog-copy">Create a one-time link for the renter’s email. Share it privately; it expires in 7 days.</p>
+        <form id="renter-invite-form">
+          <label class="field">
+            <span>Renter email</span>
+            <input name="email" type="email" autocomplete="email" required />
+          </label>
+          <button class="button button-secondary" type="submit">Create invitation link</button>
+          <p class="form-feedback" id="renter-invite-feedback" role="status" aria-live="polite"></p>
+        </form>
+        <div class="invite-link-row" id="renter-invite-link-row" hidden>
+          <input id="renter-invite-link" type="url" readonly aria-label="Renter invitation link" />
+          <button class="button button-secondary" id="copy-renter-invite" type="button">Copy link</button>
+        </div>
+      </section>
+      <section class="payment-review-section">
+        <h3>Renter submissions</h3>
+        <div id="owner-payment-submissions"></div>
+        <p class="form-feedback" id="owner-review-feedback" role="status" aria-live="polite"></p>
+      </section>
       <form id="payment-form">
         <p class="payment-balance" id="payment-balance"></p>
         <div class="field-row">
@@ -570,8 +650,33 @@
           <input name="note" type="text" maxlength="160" placeholder="e.g. UPI transfer" />
         </label>
         <button class="button button-primary submit-button" type="submit">Record payment</button>
-        <p class="form-feedback" id="payment-feedback" role="status" aria-live="polite"></p>
       </form>
+      <form class="payment-edit-form" id="payment-edit-form" hidden>
+        <p class="payment-balance">Correct this saved payment.</p>
+        <div class="field-row">
+          <label class="field">
+            <span>Amount received</span>
+            <div class="input-with-prefix">
+              <span aria-hidden="true">₹</span>
+              <input name="amount" type="number" min="0.01" step="0.01" required />
+            </div>
+          </label>
+          <label class="field">
+            <span>Payment date</span>
+            <input name="date" type="date" required />
+          </label>
+        </div>
+        <label class="field payment-note-field">
+          <span>Note <small>optional</small></span>
+          <input name="note" type="text" maxlength="160" />
+        </label>
+        <div class="form-buttons">
+          <button class="button button-primary" type="submit">Save correction</button>
+          <button class="button button-secondary" id="cancel-payment-edit" type="button">Cancel</button>
+        </div>
+        <p class="form-feedback" id="payment-edit-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <p class="form-feedback" id="payment-feedback" role="status" aria-live="polite"></p>
     </dialog>
 
     <dialog class="message-dialog reference-dialog" id="reference-dialog" aria-labelledby="reference-dialog-title">
@@ -632,8 +737,8 @@
           <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
         </button>
       </div>
-      <p class="eyebrow">NO ID NUMBER OR COPY</p>
-      <h2 id="verification-dialog-title">Record identity check</h2>
+      <p class="eyebrow">PRIVATE DOCUMENTS · OWNER ACCESS</p>
+      <h2 id="verification-dialog-title">Identity check and documents</h2>
       <p class="dialog-copy" id="verification-tenant-label"></p>
       <form id="verification-form">
         <label class="field">
@@ -653,7 +758,7 @@
         </label>
         <label class="consent-confirmation">
           <input name="tenantAware" type="checkbox" required />
-          <span>I checked this document with the renter’s knowledge. I have not stored an ID number or copy.</span>
+          <span>I checked this document with the renter’s knowledge.</span>
         </label>
         <p class="reference-consent-disclaimer">This is an owner-entered checklist, not government or identity-provider verification. Follow applicable local law and collect only what is necessary.</p>
         <div class="dialog-actions">
@@ -662,6 +767,12 @@
         </div>
         <p class="form-feedback" id="verification-form-feedback" role="status" aria-live="polite"></p>
       </form>
+      <section class="identity-proof-manager" aria-labelledby="identity-proof-manager-title">
+        <h3 id="identity-proof-manager-title">Private identity document</h3>
+        <p class="dialog-copy">The renter or owner can upload one consented file. It remains stored until the owner deletes it.</p>
+        <div id="identity-proof-list"></div>
+        <p class="form-feedback" id="identity-proof-feedback" role="status" aria-live="polite"></p>
+      </section>
     </dialog>
 
     <dialog class="message-dialog moveout-dialog" id="moveout-dialog" aria-labelledby="moveout-dialog-title">

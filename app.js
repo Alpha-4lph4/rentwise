@@ -1,7 +1,9 @@
 const STORAGE_KEY = "rentwise.tenants.v1";
 const ONBOARDING_KEY = "rentwise.onboarding.v1";
-const DEFAULT_TEMPLATE =
+const LEGACY_DEFAULT_TEMPLATE =
   "Hi {{tenant}}, a friendly reminder that your rent of {{rent}} for {{property}} is due on {{dueDate}}. Please let me know once it’s paid. Thank you!";
+const DEFAULT_TEMPLATE =
+  "Hi {{tenant}}, I hope you’re doing well. This is a friendly reminder that the rent of {{rent}} for {{property}} is due on {{dueDate}}. Please arrange the payment by the due date and let me know once it’s done. If you’ve already paid, please disregard this message. If you have any questions or are facing a difficulty, please contact me so we can discuss it. Thank you!";
 const RENTER_EXIT_REASONS = [
   "rent-cost",
   "maintenance",
@@ -34,7 +36,7 @@ const LANGUAGE_CONTENT = {
     guides: [
       "To add a renter, enter their name, phone number, property, rent, and due date on this page. Then tap Add tenant. Review a rent message before sharing it.",
       "Renter references are private to your account and are not shared with other owners. Use only verifiable tenancy facts.",
-      "Record only the type of identity document viewed and the date. Never enter an ID number or upload an ID copy or renter photo.",
+      "Record the type of identity document viewed and the date. Only upload a document when necessary and with the renter’s clear consent; keep it private and delete it when no longer needed.",
       "There are separate renter and owner move-out forms. The renter can choose a reason or prefer not to say. The owner should record tenancy facts only. Both forms are visible to the signed-in owner.",
     ],
   },
@@ -50,7 +52,7 @@ const LANGUAGE_CONTENT = {
     guides: [
       "किरायेदार जोड़ने के लिए इस पन्ने पर नाम, फोन नंबर, घर या कमरे का पता, किराया और भुगतान की तारीख भरें। फिर किरायेदार जोड़ें दबाएँ। संदेश भेजने से पहले उसे जाँचें।",
       "किरायेदार का संदर्भ निजी रहता है और एक नामित व्यक्ति के लिए होता है। केवल जाँचे जा सकने वाले तथ्य लिखें। यह नमूना जानकारी दूसरे मकान मालिकों से साझा नहीं करता।",
-      "केवल देखे गए पहचान पत्र का प्रकार और जाँच की तारीख लिखें। पहचान पत्र का नंबर या उसकी तस्वीर न रखें। किरायेदार की तस्वीर भी न रखें।",
+      "केवल देखे गए पहचान पत्र का प्रकार और जाँच की तारीख दर्ज करें। दस्तावेज़ की कॉपी सिर्फ किरायेदार की स्पष्ट सहमति से अपलोड करें। इसे निजी रखें और ज़रूरत न रहने पर हटा दें।",
       "किरायेदार और मकान मालिक के फ़ॉर्म अलग-अलग हैं। किरायेदार कारण बता सकता है या बताने से मना कर सकता है। मकान मालिक केवल किरायेदारी से जुड़े तथ्य लिखे। दोनों फ़ॉर्म इस ब्राउज़र का मालिक देख सकता है।",
     ],
   },
@@ -66,7 +68,7 @@ const LANGUAGE_CONTENT = {
     guides: [
       "வாடகையாளரைச் சேர்க்க, பெயர், தொலைபேசி எண், வீடு அல்லது அறை, வாடகைத் தொகை, செலுத்த வேண்டிய தேதியை நிரப்பவும். பிறகு வாடகையாளரைச் சேர் என்பதைத் தொடவும். செய்தியை அனுப்பும் முன் சரிபார்க்கவும்.",
       "வாடகையாளர் குறிப்பு தனிப்பட்டது; பெயரிடப்பட்ட ஒருவருக்காக மட்டுமே. சரிபார்க்கக்கூடிய உண்மைகளை மட்டும் எழுதவும். இந்த மாதிரி மற்ற வீட்டு உரிமையாளர்களுடன் பகிராது.",
-      "பார்த்த அடையாள ஆவணத்தின் வகை மற்றும் சரிபார்த்த தேதியை மட்டும் பதிவு செய்யவும். அடையாள எண், ஆவணப் படம் அல்லது வாடகையாளரின் படம் சேர்க்க வேண்டாம்.",
+      "பார்த்த அடையாள ஆவணத்தின் வகை மற்றும் சரிபார்த்த தேதியைப் பதிவு செய்யவும். ஆவண நகலை வாடகையாளரின் தெளிவான ஒப்புதலுடன் மட்டும் பதிவேற்றவும். அதைத் தனிப்பட்டதாக வைத்திருந்து தேவையில்லாதபோது நீக்கவும்.",
       "வாடகையாளர் மற்றும் உரிமையாளருக்கு தனித்தனி வெளியேறும் படிவங்கள் உள்ளன. வாடகையாளர் காரணத்தைத் தெரிவிக்கலாம் அல்லது தெரிவிக்காமல் இருக்கலாம். உரிமையாளர் வாடகை ஒப்பந்தம் தொடர்பான உண்மைகளை மட்டும் எழுத வேண்டும். இந்தச் சாதனத்தின் உரிமையாளர் இரு படிவங்களையும் பார்க்க முடியும்.",
     ],
   },
@@ -82,7 +84,7 @@ const LANGUAGE_CONTENT = {
     guides: [
       "అద్దెదారుని చేర్చడానికి పేరు, ఫోన్ నంబర్, ఇల్లు లేదా గది, అద్దె, చెల్లింపు తేదీ నమోదు చేయండి. తర్వాత అద్దెదారుని చేర్చు నొక్కండి. సందేశం పంపే ముందు పరిశీలించండి.",
       "అద్దెదారు సూచన వ్యక్తిగతంగా ఉంటుంది; పేరుతో పేర్కొన్న వ్యక్తి కోసం మాత్రమే. ధృవీకరించగల విషయాలు మాత్రమే రాయండి. ఈ నమూనా ఇతర ఇంటి యజమానులతో పంచుకోదు.",
-      "చూసిన గుర్తింపు పత్రం రకం మరియు చూసిన తేదీ మాత్రమే నమోదు చేయండి. గుర్తింపు సంఖ్య, పత్రం ఫోటో లేదా అద్దెదారు ఫోటో పెట్టవద్దు.",
+      "చూసిన గుర్తింపు పత్రం రకం మరియు తేదీని నమోదు చేయండి. పత్రం కాపీని అద్దెదారు స్పష్టంగా అంగీకరించినప్పుడు మాత్రమే అప్‌లోడ్ చేయండి. దాన్ని ప్రైవేట్‌గా ఉంచి అవసరం లేనప్పుడు తొలగించండి.",
       "అద్దెదారు మరియు యజమానికి వేర్వేరు ఖాళీ చేసే ఫారాలు ఉన్నాయి. అద్దెదారు కారణం చెప్పవచ్చు లేదా చెప్పకూడదని ఎంచుకోవచ్చు. యజమాని అద్దెకు సంబంధించిన వాస్తవాలు మాత్రమే రాయాలి. ఈ బ్రౌజర్ యజమాని రెండు ఫారాలను చూడగలరు.",
     ],
   },
@@ -98,7 +100,7 @@ const LANGUAGE_CONTENT = {
     guides: [
       "ভাড়াটিয়া যোগ করতে এই পাতায় নাম, ফোন নম্বর, বাড়ি বা ঘর, ভাড়া এবং দেওয়ার তারিখ লিখুন। তারপর ভাড়াটিয়া যোগ করুন চাপুন। বার্তা পাঠানোর আগে দেখে নিন।",
       "ভাড়াটিয়ার তথ্য ব্যক্তিগত এবং নির্দিষ্ট একজনের জন্য। যাচাই করা যায় এমন তথ্যই লিখুন। এই নমুনা অন্য বাড়ির মালিকদের সঙ্গে তথ্য ভাগ করে না।",
-      "শুধু দেখা পরিচয়পত্রের ধরন ও দেখার তারিখ লিখুন। পরিচয় নম্বর, পরিচয়পত্রের ছবি বা ভাড়াটিয়ার ছবি রাখবেন না।",
+      "যে পরিচয়পত্র দেখেছেন তার ধরন ও তারিখ লিখুন। ভাড়াটিয়ার স্পষ্ট সম্মতি থাকলেই কেবল কপি আপলোড করুন। এটি ব্যক্তিগত রাখুন এবং প্রয়োজন না থাকলে মুছে দিন।",
       "ভাড়াটিয়া ও মালিকের জন্য আলাদা বাড়ি ছাড়ার ফর্ম আছে। ভাড়াটিয়া কারণ বলতে পারেন অথবা না বলার বিকল্প নিতে পারেন। মালিক শুধু ভাড়াটিয়া-সংক্রান্ত যাচাই করা তথ্য লিখবেন। এই ব্রাউজারের মালিক দুটি ফর্মই দেখতে পারেন।",
     ],
   },
@@ -114,7 +116,7 @@ const LANGUAGE_CONTENT = {
     guides: [
       "भाडेकरू जोडण्यासाठी या पानावर नाव, फोन नंबर, घर किंवा खोली, भाडे आणि भरण्याची तारीख लिहा. मग भाडेकरू जोडा दाबा. संदेश पाठवण्यापूर्वी तपासा.",
       "भाडेकरू संदर्भ खाजगी असतो आणि फक्त नाव दिलेल्या व्यक्तीसाठी असतो. पडताळता येणारी तथ्येच लिहा. ही नमुना आवृत्ती इतर घरमालकांशी माहिती शेअर करत नाही.",
-      "फक्त पाहिलेल्या ओळखपत्राचा प्रकार आणि तपासणीची तारीख नोंदवा. ओळख क्रमांक, कागदपत्राचा फोटो किंवा भाडेकरूचा फोटो ठेवू नका.",
+      "पाहिलेल्या ओळखपत्राचा प्रकार आणि तपासणीची तारीख नोंदवा. कागदपत्राची प्रत फक्त भाडेकरूची स्पष्ट संमती असल्यासच अपलोड करा. ती खाजगी ठेवा आणि गरज नसल्यावर हटवा.",
       "भाडेकरू आणि घरमालकासाठी वेगवेगळे घर सोडण्याचे फॉर्म आहेत. भाडेकरू कारण सांगू शकतो किंवा सांगायचे नाही निवडू शकतो. घरमालकाने फक्त भाडेकराराशी संबंधित पडताळलेली तथ्ये लिहावीत. या ब्राउझरचा मालक दोन्ही फॉर्म पाहू शकतो.",
     ],
   },
@@ -300,16 +302,27 @@ const messageText = document.querySelector("#message-text");
 const whatsappLink = document.querySelector("#whatsapp-link");
 const paymentDialog = document.querySelector("#payment-dialog");
 const paymentForm = document.querySelector("#payment-form");
+const paymentEditForm = document.querySelector("#payment-edit-form");
 const paymentHistory = document.querySelector("#payment-history");
 const referenceDialog = document.querySelector("#reference-dialog");
 const referenceForm = document.querySelector("#reference-form");
 const verificationDialog = document.querySelector("#verification-dialog");
 const verificationForm = document.querySelector("#verification-form");
+const identityProofList = document.querySelector("#identity-proof-list");
+const identityProofFeedback = document.querySelector("#identity-proof-feedback");
 const storageFeedback = document.querySelector("#storage-feedback");
 const formFeedback = document.querySelector("#form-feedback");
 const copyFeedback = document.querySelector("#copy-feedback");
 const optionalSettings = document.querySelector("#optional-settings");
 const authView = document.querySelector("#auth-view");
+const authEyebrow = document.querySelector("#auth-eyebrow");
+const authRolePicker = document.querySelector("#auth-role-picker");
+const ownerSignInOption = document.querySelector("#owner-sign-in-option");
+const renterSignInOption = document.querySelector("#renter-sign-in-option");
+const backToAuthChoicesButton = document.querySelector("#back-to-auth-choices");
+const workspaceChoiceView = document.querySelector("#workspace-choice-view");
+const workspaceChoiceEmail = document.querySelector("#workspace-choice-email");
+const workspaceChoiceFeedback = document.querySelector("#workspace-choice-feedback");
 const appShell = document.querySelector("#app-shell");
 const authForm = document.querySelector("#auth-form");
 const authEmailInput = document.querySelector("#auth-email");
@@ -317,6 +330,7 @@ const authPasswordInput = document.querySelector("#auth-password");
 const authTitle = document.querySelector("#auth-title");
 const authIntro = document.querySelector("#auth-intro");
 const authFeedback = document.querySelector("#auth-feedback");
+const authSignOutButton = document.querySelector("#auth-sign-out-button");
 const signInButton = document.querySelector("#sign-in-button");
 const signUpButton = document.querySelector("#sign-up-button");
 const forgotPasswordButton = document.querySelector("#forgot-password-button");
@@ -328,10 +342,27 @@ const updatePasswordButton = document.querySelector("#update-password-button");
 const backToSignInButton = document.querySelector("#back-to-sign-in-button");
 const signOutButton = document.querySelector("#sign-out-button");
 const accountEmail = document.querySelector("#account-email");
+const renterView = document.querySelector("#renter-view");
+const renterAccountEmail = document.querySelector("#renter-account-email");
+const chooseOwnerWorkspaceButton = document.querySelector("#choose-owner-workspace");
+const chooseRenterWorkspaceButton = document.querySelector("#choose-renter-workspace");
+const workspaceChoiceSignOutButton = document.querySelector("#workspace-choice-sign-out");
+const renterTenanciesContainer = document.querySelector("#renter-tenancies");
+const renterInviteForm = document.querySelector("#renter-invite-form");
+const ownerPaymentSubmissions = document.querySelector("#owner-payment-submissions");
 let storageLoadFailed = false;
 let passwordRecoveryMode = false;
+let pendingInviteToken = new URLSearchParams(window.location.search).get("invite");
+let selectedAuthRole = null;
+let renterTenancies = [];
+const renterSubmissionMap = new Map();
+const renterPaymentMap = new Map();
+const renterIdentityProofMap = new Map();
 let editingTenantId = null;
 let activePaymentTenantId = null;
+let activeEditingPaymentId = null;
+let activeEditingInvoiceId = null;
+let ownerPaymentConfirmations = [];
 let activeReferenceTenantId = null;
 let activeVerificationTenantId = null;
 let activeMoveOutTenantId = null;
@@ -348,6 +379,49 @@ let onboardingState = loadOnboardingState();
 let supabaseClient = null;
 let activeUserId = null;
 let backendLoadGeneration = 0;
+
+function selectAuthRole(role) {
+  selectedAuthRole = role;
+  authRolePicker.hidden = true;
+  authForm.hidden = false;
+  backToAuthChoicesButton.hidden = Boolean(pendingInviteToken);
+  authFeedback.textContent = "";
+  authSignOutButton.hidden = true;
+  if (role === "owner") {
+    authEyebrow.textContent = "OWNER WORKSPACE";
+    authTitle.textContent = "Owner sign in";
+    authIntro.textContent = "Sign in or create an account to manage your rentals and rent payments.";
+    signInButton.textContent = "Sign in as owner";
+    signUpButton.textContent = "Create owner account";
+    signUpButton.hidden = false;
+    return;
+  }
+
+  authEyebrow.textContent = pendingInviteToken ? "RENTER INVITATION" : "RENTER WORKSPACE";
+  authTitle.textContent = pendingInviteToken ? "Accept your Rentwise invitation" : "Renter sign in";
+  authIntro.textContent = pendingInviteToken
+    ? "Sign in with the invited email or create a renter account to continue."
+    : "Sign in with the account linked to an invitation from your owner.";
+  signInButton.textContent = "Sign in as renter";
+  signUpButton.textContent = "Create renter account";
+  signUpButton.hidden = !pendingInviteToken;
+}
+
+function showAuthRolePicker() {
+  selectedAuthRole = null;
+  authEyebrow.textContent = "WELCOME";
+  authTitle.textContent = "Choose how to sign in";
+  authIntro.textContent = "Choose the workspace you need.";
+  authRolePicker.hidden = false;
+  authForm.hidden = true;
+  passwordRecoveryForm.hidden = true;
+  backToAuthChoicesButton.hidden = true;
+  authSignOutButton.hidden = true;
+  authFeedback.textContent = "";
+}
+
+if (pendingInviteToken) selectAuthRole("renter");
+else showAuthRolePicker();
 let cloudSnapshot = new Map();
 
 function setSpeechFeedback(message) {
@@ -473,6 +547,13 @@ function normalizeTenant(value) {
     throw new Error("A move-out feedback record contains an invalid record.");
   }
 
+  const reminderTemplate =
+    typeof value.reminderTemplate === "string" &&
+    value.reminderTemplate.trim() &&
+    value.reminderTemplate !== LEGACY_DEFAULT_TEMPLATE
+      ? value.reminderTemplate
+      : DEFAULT_TEMPLATE;
+
   const tenant = {
     id: value.id,
     name: value.name,
@@ -482,10 +563,7 @@ function normalizeTenant(value) {
     dueDate: value.dueDate,
     status: value.status === "paid" ? "paid" : "due",
     notes: typeof value.notes === "string" ? value.notes : "",
-    reminderTemplate:
-      typeof value.reminderTemplate === "string" && value.reminderTemplate.trim()
-        ? value.reminderTemplate
-        : DEFAULT_TEMPLATE,
+    reminderTemplate,
     reminderDaysBefore: [0, 1, 3, 5, 7].includes(value.reminderDaysBefore)
       ? value.reminderDaysBefore
       : 0,
@@ -599,13 +677,20 @@ async function activateSession(session) {
   const generation = ++backendLoadGeneration;
   activeUserId = userId;
   authView.hidden = false;
+  workspaceChoiceView.hidden = true;
+  renterView.hidden = true;
   appShell.hidden = true;
 
   if (!user) {
     tenants = [];
     cloudSnapshot = new Map();
+    renterTenancies = [];
     accountEmail.textContent = "";
+    renterAccountEmail.textContent = "";
     authFeedback.textContent = "";
+    authSignOutButton.hidden = true;
+    if (pendingInviteToken) selectAuthRole("renter");
+    else showAuthRolePicker();
     render();
     return;
   }
@@ -613,6 +698,17 @@ async function activateSession(session) {
   authFeedback.textContent = "Loading your private workspace…";
   accountEmail.textContent = user.email ?? "Signed in";
   try {
+    if (pendingInviteToken) {
+      const { error: inviteError } = await supabaseClient.rpc("claim_rentwise_tenant_invite", {
+        p_token: pendingInviteToken,
+      });
+      if (inviteError) throw inviteError;
+      pendingInviteToken = null;
+      const returnUrl = new URL(window.location.href);
+      returnUrl.searchParams.delete("invite");
+      window.history.replaceState(null, document.title, `${returnUrl.pathname}${returnUrl.search}${returnUrl.hash}`);
+    }
+
     const { data, error } = await supabaseClient
       .from("rentwise_tenants")
       .select("id, payload")
@@ -624,40 +720,93 @@ async function activateSession(session) {
     cloudSnapshot = new Map(tenants.map((tenant) => [tenant.id, JSON.stringify(tenant)]));
     storageLoadFailed = false;
 
-    if (tenants.length === 0 && legacyTenants.length > 0) {
-      const importLegacy = window.confirm(
-        `This account has no tenant records. Import ${legacyTenants.length} record(s) saved in this browser?`,
-      );
-      if (importLegacy) {
-        tenants = normalizeTenantList(legacyTenants);
-        if (!(await saveTenants())) {
-          tenants = [];
-          cloudSnapshot = new Map();
-          throw new Error("The browser records could not be uploaded.");
-        }
-        window.localStorage.removeItem(STORAGE_KEY);
-        legacyTenants = [];
+    await loadRenterPortal();
+    if (generation !== backendLoadGeneration) return;
+
+    const hasOwnerWorkspace = data.length > 0 || legacyTenants.length > 0;
+    const hasRenterWorkspace = renterTenancies.length > 0;
+    if (selectedAuthRole === "owner") {
+      await showOwnerWorkspace(generation);
+      return;
+    }
+    if (selectedAuthRole === "renter") {
+      if (!hasRenterWorkspace) {
+        authView.hidden = false;
+        workspaceChoiceView.hidden = true;
+        renterView.hidden = true;
+        appShell.hidden = true;
+        authFeedback.textContent =
+          "This account does not have renter access yet. Ask your owner for an invitation link.";
+        authSignOutButton.hidden = false;
+        return;
       }
+      showRenterWorkspace(user.email);
+      return;
+    }
+    if (hasOwnerWorkspace && hasRenterWorkspace) {
+      workspaceChoiceEmail.textContent = user.email ?? "Signed in";
+      workspaceChoiceFeedback.textContent = "";
+      authView.hidden = true;
+      workspaceChoiceView.hidden = false;
+      return;
     }
 
-    if (generation !== backendLoadGeneration) return;
-    storageFeedback.textContent = legacyDataLoadFailed
-      ? "Your browser’s previous data could not be read. Your cloud account is still available."
-      : "";
-    authView.hidden = true;
-    appShell.hidden = false;
-    render();
-    if (needsLanguageChoice) languageDialog.showModal();
-    else maybeShowOnboarding();
+    if (hasRenterWorkspace) {
+      showRenterWorkspace(user.email);
+      return;
+    }
+
+    await showOwnerWorkspace(generation);
   } catch (error) {
     if (generation !== backendLoadGeneration) return;
     activeUserId = null;
     tenants = [];
     cloudSnapshot = new Map();
-    authFeedback.textContent =
-      "Couldn’t load your account data. Check your connection and run supabase/schema.sql in the project SQL Editor.";
+    renterTenancies = [];
+    authFeedback.textContent = error.message ||
+      "Couldn’t load your account data. Check your connection and database setup.";
+    authSignOutButton.hidden = Boolean(pendingInviteToken);
     console.error("Unable to load tenant data from Supabase:", error);
   }
+}
+
+async function showOwnerWorkspace(generation) {
+  if (generation !== backendLoadGeneration) return;
+  if (tenants.length === 0 && legacyTenants.length > 0) {
+    const importLegacy = window.confirm(
+      `This account has no tenant records. Import ${legacyTenants.length} record(s) saved in this browser?`,
+    );
+    if (importLegacy) {
+      tenants = normalizeTenantList(legacyTenants);
+      if (!(await saveTenants())) {
+        tenants = [];
+        cloudSnapshot = new Map();
+        throw new Error("The browser records could not be uploaded.");
+      }
+      window.localStorage.removeItem(STORAGE_KEY);
+      legacyTenants = [];
+    }
+  }
+
+  if (generation !== backendLoadGeneration) return;
+  storageFeedback.textContent = legacyDataLoadFailed
+    ? "Your browser’s previous data could not be read. Your cloud account is still available."
+    : "";
+  authView.hidden = true;
+  workspaceChoiceView.hidden = true;
+  renterView.hidden = true;
+  appShell.hidden = false;
+  render();
+  if (needsLanguageChoice) languageDialog.showModal();
+  else maybeShowOnboarding();
+}
+
+function showRenterWorkspace(email) {
+  renterAccountEmail.textContent = email ?? "Signed in";
+  authView.hidden = true;
+  workspaceChoiceView.hidden = true;
+  appShell.hidden = true;
+  renterView.hidden = false;
 }
 
 function showPasswordRecovery() {
@@ -665,6 +814,8 @@ function showPasswordRecovery() {
   backendLoadGeneration += 1;
   activeUserId = null;
   authView.hidden = false;
+  workspaceChoiceView.hidden = true;
+  renterView.hidden = true;
   appShell.hidden = true;
   authTitle.textContent = "Choose a new password";
   authIntro.textContent = "Enter and confirm a new password for your account.";
@@ -673,6 +824,277 @@ function showPasswordRecovery() {
   authFeedback.textContent = "";
   passwordRecoveryFeedback.textContent = "";
   newPasswordInput.focus();
+}
+
+function addRenterField(form, labelText, name, type, options = {}) {
+  const label = document.createElement("label");
+  label.className = "field";
+  const caption = document.createElement("span");
+  caption.textContent = labelText;
+  const input = document.createElement("input");
+  input.name = name;
+  input.type = type;
+  input.required = true;
+  for (const [key, value] of Object.entries(options)) input[key] = value;
+  label.append(caption, input);
+  form.append(label);
+  return input;
+}
+
+const identityFileExtensions = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+function identityFileExtension(file) {
+  if (!(file instanceof File) || file.size === 0 || file.size > 5 * 1024 * 1024) return null;
+  return identityFileExtensions[file.type] ?? null;
+}
+
+async function uploadIdentityProof(tenantId, file) {
+  const extension = identityFileExtension(file);
+  if (!extension) {
+    throw new Error("Choose a JPG, PNG, WebP, or PDF document no larger than 5 MB.");
+  }
+
+  const { data, error } = await supabaseClient.rpc("start_rentwise_identity_upload", {
+    p_tenant_id: tenantId,
+    p_file_extension: extension,
+    p_consent_confirmed: true,
+  });
+  if (error) throw error;
+  const proof = data?.[0];
+  if (!proof?.proof_id || !proof?.proof_path) {
+    throw new Error("The identity upload could not be started. Please try again.");
+  }
+
+  try {
+    const upload = await supabaseClient.storage
+      .from("rentwise-identity-proofs")
+      .upload(proof.proof_path, file, { contentType: file.type, upsert: false });
+    if (upload.error) throw upload.error;
+
+    const finalized = await supabaseClient.rpc("finalize_rentwise_identity_upload", {
+      p_proof_id: proof.proof_id,
+    });
+    if (finalized.error) throw finalized.error;
+  } catch (error) {
+    const removed = await supabaseClient.storage
+      .from("rentwise-identity-proofs")
+      .remove([proof.proof_path]);
+    if (removed.error) console.error("Unable to remove an incomplete identity upload:", removed.error);
+    const cancelled = await supabaseClient.rpc("cancel_rentwise_identity_upload", {
+      p_proof_id: proof.proof_id,
+    });
+    if (cancelled.error) console.error("Unable to cancel an incomplete identity upload:", cancelled.error);
+    throw error;
+  }
+}
+
+async function loadRenterPortal() {
+  const { data, error } = await supabaseClient.rpc("get_rentwise_renter_context");
+  if (error) throw error;
+  renterTenancies = data ?? [];
+  renterSubmissionMap.clear();
+  renterPaymentMap.clear();
+  renterIdentityProofMap.clear();
+  const paymentResult = await supabaseClient.rpc("get_rentwise_renter_payment_records");
+  if (paymentResult.error) throw paymentResult.error;
+  for (const payment of paymentResult.data ?? []) {
+    const records = renterPaymentMap.get(payment.tenant_id) ?? [];
+    records.push(payment);
+    renterPaymentMap.set(payment.tenant_id, records);
+  }
+  for (const tenancy of renterTenancies) {
+    const result = await supabaseClient
+      .from("rentwise_payment_submissions")
+      .select("id, amount, payment_date, note, status, review_note, created_at")
+      .eq("tenant_id", tenancy.tenant_id)
+      .in("status", ["pending", "approved", "rejected"])
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (result.error) throw result.error;
+    renterSubmissionMap.set(tenancy.tenant_id, result.data);
+    const identityResult = await supabaseClient
+      .from("rentwise_identity_proofs")
+      .select("id, status, created_at, uploaded_by")
+      .eq("tenant_id", tenancy.tenant_id)
+      .order("created_at", { ascending: false });
+    if (identityResult.error) throw identityResult.error;
+    renterIdentityProofMap.set(tenancy.tenant_id, identityResult.data);
+  }
+  renderRenterPortal();
+}
+
+function renderRenterPortal() {
+  renterTenanciesContainer.replaceChildren();
+  for (const tenancy of renterTenancies) {
+    const card = document.createElement("article");
+    card.className = "renter-tenancy-card";
+    const heading = document.createElement("h2");
+    heading.textContent = tenancy.property || tenancy.tenant_name;
+    const details = document.createElement("p");
+    details.textContent =
+      `${tenancy.tenant_name} · ${formatCurrency(Number(tenancy.invoice_amount))} due ${formatDate(tenancy.due_date)}`;
+    const balance = Math.max(
+      0,
+      Number(tenancy.invoice_amount) - Number(tenancy.paid_amount) - Number(tenancy.pending_amount),
+    );
+    const balanceLabel = document.createElement("p");
+    balanceLabel.className = "renter-balance";
+    balanceLabel.textContent = `${formatCurrency(balance)} available to submit`;
+    card.append(heading, details, balanceLabel);
+
+    if (balance > 0) {
+      const form = document.createElement("form");
+      form.className = "renter-payment-form";
+      form.dataset.tenantId = tenancy.tenant_id;
+      form.dataset.invoiceId = tenancy.invoice_id;
+      addRenterField(form, "Amount paid", "amount", "number", {
+        min: "0.01",
+        max: String(balance),
+        step: "0.01",
+        placeholder: String(balance),
+      });
+      addRenterField(form, "Payment date", "paymentDate", "date", {
+        max: localDateString(),
+        value: localDateString(),
+      });
+      addRenterField(form, "Transaction reference or note", "note", "text", {
+        maxLength: 160,
+        placeholder: "Optional",
+        required: false,
+      });
+      addRenterField(form, "Receipt (JPG, PNG, WebP, or PDF; up to 5 MB)", "proof", "file", {
+        accept: "image/jpeg,image/png,image/webp,application/pdf",
+      });
+      const submit = document.createElement("button");
+      submit.className = "button button-primary";
+      submit.type = "submit";
+      submit.textContent = "Submit for owner review";
+      form.append(submit);
+      const feedback = document.createElement("p");
+      feedback.className = "form-feedback";
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      form.append(feedback);
+      card.append(form);
+    } else {
+      const noBalance = document.createElement("p");
+      noBalance.textContent = Number(tenancy.pending_amount) > 0
+        ? `${formatCurrency(Number(tenancy.pending_amount))} is awaiting owner review.`
+        : "There is no balance to submit for this rent period.";
+      card.append(noBalance);
+    }
+
+    const recordedPaymentsHeading = document.createElement("h3");
+    recordedPaymentsHeading.textContent = "Payments recorded by your owner";
+    card.append(recordedPaymentsHeading);
+    const confirmationIntro = document.createElement("p");
+    confirmationIntro.textContent =
+      "You can confirm that each recorded amount matches your records. This is optional and does not change your rent status.";
+    card.append(confirmationIntro);
+    const recordedPayments = renterPaymentMap.get(tenancy.tenant_id) ?? [];
+    if (recordedPayments.length === 0) {
+      const noRecordedPayments = document.createElement("p");
+      noRecordedPayments.textContent = "No payments have been recorded by your owner yet.";
+      card.append(noRecordedPayments);
+    } else {
+      const paymentList = document.createElement("ul");
+      paymentList.className = "renter-payment-confirmation-list";
+      for (const payment of recordedPayments) {
+        const item = document.createElement("li");
+        item.dataset.paymentId = payment.payment_id;
+        const detail = document.createElement("p");
+        detail.textContent =
+          `${formatCurrency(Number(payment.amount))} · ` +
+          `${payment.payment_date ? formatDate(payment.payment_date) : "Date not recorded"}`;
+        const status = document.createElement("p");
+        status.className = "payment-confirmation-status";
+        status.setAttribute("role", "status");
+        status.textContent =
+          `${payment.submission_id ? "✓ Owner approved" : "✓ Owner recorded"}` +
+          (payment.renter_confirmed ? " · ✓ You confirmed this amount" : " · Awaiting your confirmation");
+        item.append(detail, status);
+        if (!payment.renter_confirmed) {
+          const confirm = document.createElement("button");
+          confirm.className = "button button-secondary";
+          confirm.type = "button";
+          confirm.dataset.action = "confirm-renter-payment";
+          confirm.dataset.ownerId = payment.owner_id;
+          confirm.dataset.tenantId = payment.tenant_id;
+          confirm.dataset.paymentId = payment.payment_id;
+          confirm.textContent = "Confirm amount is correct";
+          item.append(confirm);
+        }
+        paymentList.append(item);
+      }
+      card.append(paymentList);
+    }
+
+    const identityHeading = document.createElement("h3");
+    identityHeading.textContent = "Identity document";
+    card.append(identityHeading);
+    const identityProofs = renterIdentityProofMap.get(tenancy.tenant_id) ?? [];
+    if (identityProofs.length > 0) {
+      const proof = identityProofs[0];
+      const status = document.createElement("p");
+      status.textContent = proof.status === "reviewed"
+        ? "Your identity document has been reviewed by the owner. It remains stored until the owner deletes it."
+        : "Your identity document is waiting for the owner to review it.";
+      card.append(status);
+    } else {
+      const identityForm = document.createElement("form");
+      identityForm.className = "renter-identity-form";
+      identityForm.dataset.tenantId = tenancy.tenant_id;
+      addRenterField(identityForm, "Optional identity proof (JPG, PNG, WebP, or PDF; up to 5 MB)", "proof", "file", {
+        accept: "image/jpeg,image/png,image/webp,application/pdf",
+      });
+      const consentLabel = document.createElement("label");
+      consentLabel.className = "consent-confirmation";
+      const consentCheckbox = document.createElement("input");
+      consentCheckbox.type = "checkbox";
+      consentCheckbox.name = "consent";
+      consentCheckbox.required = true;
+      const consentText = document.createElement("span");
+      consentText.textContent = "I consent to sharing this document with my owner and storing it privately until the owner deletes it.";
+      consentLabel.append(consentCheckbox, consentText);
+      identityForm.append(consentLabel);
+      const submit = document.createElement("button");
+      submit.className = "button button-secondary";
+      submit.type = "submit";
+      submit.textContent = "Send identity document to owner";
+      identityForm.append(submit);
+      const feedback = document.createElement("p");
+      feedback.className = "form-feedback";
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      identityForm.append(feedback);
+      card.append(identityForm);
+    }
+
+    const submissions = renterSubmissionMap.get(tenancy.tenant_id) ?? [];
+    if (submissions.length > 0) {
+      const historyTitle = document.createElement("h3");
+      historyTitle.textContent = "Your submissions";
+      const history = document.createElement("ul");
+      history.className = "renter-submission-list";
+      for (const submission of submissions) {
+        const item = document.createElement("li");
+        const status = submission.status === "approved" ? "Approved"
+          : submission.status === "rejected" ? "Not approved"
+            : "Awaiting review";
+        item.textContent =
+          `${status} · ${formatCurrency(Number(submission.amount))} · ${formatDate(submission.payment_date)}` +
+          (submission.review_note ? ` · ${submission.review_note}` : "");
+        history.append(item);
+      }
+      card.append(historyTitle, history);
+    }
+    renterTenanciesContainer.append(card);
+  }
 }
 
 async function initializeBackend() {
@@ -1111,6 +1533,28 @@ function render() {
   updateSetupGuide();
 }
 
+async function deleteTenantIdentityProofs(tenantId) {
+  const { data, error } = await supabaseClient
+    .from("rentwise_identity_proofs")
+    .select("id, proof_path")
+    .eq("owner_id", activeUserId)
+    .eq("tenant_id", tenantId);
+  if (error) throw error;
+  if (data.length === 0) return false;
+
+  for (const proof of data) {
+    const removed = await supabaseClient.storage
+      .from("rentwise-identity-proofs")
+      .remove([proof.proof_path]);
+    if (removed.error) throw removed.error;
+    const deleted = await supabaseClient.rpc("delete_rentwise_identity_proof", {
+      p_proof_id: proof.id,
+    });
+    if (deleted.error) throw deleted.error;
+  }
+  return true;
+}
+
 function makeReferenceCard(tenant) {
   const card = document.createElement("article");
   card.className = "reference-card";
@@ -1212,7 +1656,7 @@ function makeVerificationCard(tenant) {
   identity.append(name, property);
   const visibility = document.createElement("span");
   visibility.className = "reference-visibility";
-  visibility.textContent = tenant.verification ? "Owner recorded · ID not stored" : "Not checked";
+  visibility.textContent = tenant.verification ? "Owner recorded" : "Not checked";
   top.append(identity, visibility);
 
   const details = document.createElement("div");
@@ -1223,12 +1667,12 @@ function makeVerificationCard(tenant) {
     record.textContent = `${tenant.verification.documentType} viewed · ${formatDate(tenant.verification.checkedOn)}`;
     const note = document.createElement("p");
     note.className = "reference-tenancy";
-    note.textContent = "Owner-entered check only; no ID number, photo, or official verification is stored.";
+    note.textContent = "Owner-entered check only; uploaded files are managed separately and are not officially verified.";
     details.append(record, note);
   } else {
     const empty = document.createElement("p");
     empty.className = "reference-no-record";
-    empty.textContent = "No identity check recorded. You can note the document type and date without keeping a copy or number.";
+    empty.textContent = "No identity check recorded. You can record the document type and date, and manage any consented private file.";
     details.append(empty);
   }
 
@@ -1238,7 +1682,7 @@ function makeVerificationCard(tenant) {
   edit.type = "button";
   edit.className = "tool-button";
   edit.dataset.action = "verification-edit";
-  edit.textContent = tenant.verification ? "Edit check" : "Record check";
+  edit.textContent = tenant.verification ? "Edit check / manage files" : "Record check / manage files";
   actions.append(edit);
   if (tenant.verification) {
     const remove = document.createElement("button");
@@ -1267,7 +1711,7 @@ function renderVerification() {
   if (tenants.length === 0) {
     document.querySelector("#verification-empty-title").textContent = "No tenants to verify yet";
     document.querySelector("#verification-empty-copy").textContent =
-      "Add a tenant first. Identity-check records store no ID number or document copy.";
+      "Add a tenant first. You can record an identity check and manage consented private files.";
     document.querySelector("#verification-go-dashboard").hidden = false;
   } else {
     document.querySelector("#verification-empty-title").textContent = "No matching tenants";
@@ -1440,7 +1884,82 @@ function openVerificationDialog(tenant) {
   } else {
     verificationForm.elements.namedItem("checkedOn").value = localDateString();
   }
-  verificationDialog.showModal();
+  identityProofList.replaceChildren();
+  identityProofFeedback.textContent = "";
+  if (!verificationDialog.open) verificationDialog.showModal();
+  void loadOwnerIdentityProofs(tenant.id);
+}
+
+async function loadOwnerIdentityProofs(tenantId) {
+  identityProofList.replaceChildren();
+  identityProofFeedback.textContent = "";
+  try {
+    const { data, error } = await supabaseClient
+      .from("rentwise_identity_proofs")
+      .select("id, proof_path, status, uploaded_by, created_at")
+      .eq("owner_id", activeUserId)
+      .eq("tenant_id", tenantId)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    if (activeVerificationTenantId !== tenantId) return;
+    if (data.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "reference-no-record";
+      empty.textContent = "No private identity document has been uploaded.";
+      identityProofList.append(empty);
+      return;
+    }
+
+    for (const proof of data) {
+      if (activeVerificationTenantId !== tenantId) return;
+      const item = document.createElement("article");
+      item.className = "identity-proof-item";
+      const status = document.createElement("p");
+      status.textContent = `${proof.status === "reviewed" ? "Reviewed" : proof.status === "pending" ? "Awaiting review" : "Upload in progress"} · ${proof.uploaded_by === activeUserId ? "Uploaded by owner" : "Uploaded by renter"} · ${formatDate(proof.created_at.slice(0, 10))}`;
+      item.append(status);
+
+      const { data: signedUrl, error: signedUrlError } = await supabaseClient.storage
+        .from("rentwise-identity-proofs")
+        .createSignedUrl(proof.proof_path, 120);
+      if (signedUrlError) {
+        console.error("Unable to create a private identity document link:", signedUrlError);
+        const unavailable = document.createElement("p");
+        unavailable.textContent = "The document could not be opened.";
+        item.append(unavailable);
+      } else {
+        const link = document.createElement("a");
+        link.href = signedUrl.signedUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View private document";
+        item.append(link);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "reference-actions";
+      if (proof.status === "pending") {
+        const review = document.createElement("button");
+        review.type = "button";
+        review.className = "tool-button";
+        review.dataset.action = "review-identity-proof";
+        review.dataset.proofId = proof.id;
+        review.textContent = "Mark reviewed";
+        actions.append(review);
+      }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "tool-button reference-delete";
+      remove.dataset.action = "delete-identity-proof";
+      remove.dataset.proofId = proof.id;
+      remove.textContent = "Delete document";
+      actions.append(remove);
+      item.append(actions);
+      identityProofList.append(item);
+    }
+  } catch (error) {
+    identityProofFeedback.textContent = error.message || "Couldn’t load identity documents.";
+    console.error("Unable to load private identity documents:", error);
+  }
 }
 
 function openMoveOutDialog(tenant, party) {
@@ -1580,16 +2099,104 @@ function setFormMode(tenant = null) {
   }
 }
 
-function openPaymentDialog(tenant) {
-  activePaymentTenantId = tenant.id;
-  const invoice = getCurrentInvoice(tenant);
-  const balance = remainingBalance(invoice);
-  document.querySelector("#payment-title").textContent = `Payments for ${tenant.name}`;
-  document.querySelector("#payment-tenant-label").textContent =
-    `${tenant.property} · Current rent ${formatCurrency(invoice.amount)} · Due ${formatDate(invoice.dueDate)}`;
-  document.querySelector("#payment-balance").textContent =
-    balance > 0 ? `${formatCurrency(balance)} remains for this month.` : "This rent period is fully paid.";
+async function loadOwnerPaymentSubmissions(tenant) {
+  const tenantId = tenant.id;
+  ownerPaymentSubmissions.replaceChildren();
+  document.querySelector("#owner-review-feedback").textContent = "";
+  try {
+    const { data, error } = await supabaseClient
+      .from("rentwise_payment_submissions")
+      .select("id, amount, payment_date, note, status, review_note, proof_path, created_at")
+      .eq("tenant_id", tenant.id)
+      .in("status", ["pending", "approved", "rejected"])
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    if (activePaymentTenantId !== tenantId) return;
+    if (data.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "no-payments";
+      empty.textContent = "No renter submissions yet.";
+      ownerPaymentSubmissions.append(empty);
+      return;
+    }
 
+    for (const submission of data) {
+      if (activePaymentTenantId !== tenantId) return;
+      const card = document.createElement("article");
+      card.className = "payment-review-card";
+      const summary = document.createElement("p");
+      const status = submission.status === "approved" ? "Approved"
+        : submission.status === "rejected" ? "Rejected"
+          : "Awaiting review";
+      summary.textContent =
+        `${status} · ${formatCurrency(Number(submission.amount))} · ${formatDate(submission.payment_date)}`;
+      card.append(summary);
+      if (submission.note) {
+        const note = document.createElement("p");
+        note.textContent = `Renter note: ${submission.note}`;
+        card.append(note);
+      }
+      if (submission.review_note) {
+        const reviewNote = document.createElement("p");
+        reviewNote.textContent = `Owner note: ${submission.review_note}`;
+        card.append(reviewNote);
+      }
+      if (submission.proof_path) {
+        const { data: signedUrl, error: signedUrlError } = await supabaseClient.storage
+          .from("rentwise-payment-proofs")
+          .createSignedUrl(submission.proof_path, 120);
+        if (signedUrlError) {
+          console.error("Unable to create a private receipt link:", signedUrlError);
+          const unavailable = document.createElement("p");
+          unavailable.textContent = "Receipt could not be opened.";
+          card.append(unavailable);
+        } else {
+          const receipt = document.createElement("a");
+          receipt.href = signedUrl.signedUrl;
+          receipt.target = "_blank";
+          receipt.rel = "noopener noreferrer";
+          receipt.textContent = "View receipt";
+          card.append(receipt);
+        }
+      } else {
+        const removed = document.createElement("p");
+        removed.textContent = "Receipt deleted.";
+        card.append(removed);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "payment-review-actions";
+      if (submission.status === "pending") {
+        for (const [decision, label] of [["approve", "Approve"], ["reject", "Reject"]]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "button button-secondary";
+          button.dataset.action = "review-payment";
+          button.dataset.decision = decision;
+          button.dataset.submissionId = submission.id;
+          button.textContent = label;
+          actions.append(button);
+        }
+      } else if (submission.proof_path) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "button button-secondary";
+        button.dataset.action = "delete-proof";
+        button.dataset.submissionId = submission.id;
+        button.textContent = "Delete receipt";
+        actions.append(button);
+      }
+      if (actions.childElementCount > 0) card.append(actions);
+      ownerPaymentSubmissions.append(card);
+    }
+  } catch (error) {
+    document.querySelector("#owner-review-feedback").textContent =
+      error.message || "Couldn’t load renter payment submissions.";
+    console.error("Unable to load renter payment submissions:", error);
+  }
+}
+
+function renderPaymentHistory(tenant) {
   const historyItems = [];
   for (const month of [...tenant.invoices].reverse()) {
     const period = document.createElement("section");
@@ -1618,21 +2225,502 @@ function openPaymentDialog(tenant) {
         info.textContent = `${payment.date ? formatDate(payment.date) : "Date not recorded"}${payment.note ? ` · ${payment.note}` : ""}`;
         const amount = document.createElement("strong");
         amount.textContent = formatCurrency(payment.amount);
-        row.append(info, amount);
+        const actions = document.createElement("div");
+        actions.className = "payment-row-actions";
+        const matchingConfirmations = ownerPaymentConfirmations.filter(
+          (confirmation) =>
+            confirmation.payment_id === payment.id &&
+            Number(confirmation.amount) === Number(payment.amount) &&
+            (confirmation.payment_date || null) === (payment.date || null),
+        );
+        const verification = document.createElement("span");
+        verification.className = "payment-verification-status";
+        verification.textContent =
+          `${payment.submissionId ? "✓ Owner approved" : "✓ Owner confirmed"}` +
+          (matchingConfirmations.length > 0
+            ? ` · ✓ ${matchingConfirmations.length} renter${matchingConfirmations.length === 1 ? "" : "s"} confirmed`
+            : " · Awaiting renter confirmation");
+        actions.append(verification);
+
+        if (!payment.submissionId) {
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.dataset.action = "edit-payment";
+          editButton.dataset.invoiceId = month.id;
+          editButton.dataset.paymentId = payment.id;
+          editButton.textContent = "Edit";
+          editButton.setAttribute("aria-label", `Edit payment of ${formatCurrency(payment.amount)}`);
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.dataset.action = "delete-payment";
+          deleteButton.dataset.invoiceId = month.id;
+          deleteButton.dataset.paymentId = payment.id;
+          deleteButton.textContent = "Delete";
+          deleteButton.setAttribute("aria-label", `Delete payment of ${formatCurrency(payment.amount)}`);
+          actions.append(editButton, deleteButton);
+        }
+        row.append(info, amount, actions);
         period.append(row);
       }
     }
     historyItems.push(period);
   }
   paymentHistory.replaceChildren(...historyItems);
+}
+
+async function loadOwnerPaymentConfirmations(tenant) {
+  try {
+    const { data, error } = await supabaseClient
+      .from("rentwise_payment_confirmations")
+      .select("payment_id, amount, payment_date, renter_user_id, confirmed_at")
+      .eq("owner_id", activeUserId)
+      .eq("tenant_id", tenant.id);
+    if (error) throw error;
+    if (activePaymentTenantId !== tenant.id || !paymentDialog.open) return;
+    ownerPaymentConfirmations = data;
+    renderPaymentHistory(tenant);
+  } catch (error) {
+    if (activePaymentTenantId === tenant.id) {
+      document.querySelector("#payment-feedback").textContent =
+        error.message || "Couldn’t load renter confirmations.";
+    }
+    console.error("Unable to load renter payment confirmations:", error);
+  }
+}
+
+function openPaymentDialog(tenant) {
+  activePaymentTenantId = tenant.id;
+  activeEditingPaymentId = null;
+  activeEditingInvoiceId = null;
+  const invoice = getCurrentInvoice(tenant);
+  const balance = remainingBalance(invoice);
+  document.querySelector("#payment-title").textContent = `Payments for ${tenant.name}`;
+  document.querySelector("#payment-tenant-label").textContent =
+    `${tenant.property} · Current rent ${formatCurrency(invoice.amount)} · Due ${formatDate(invoice.dueDate)}`;
+  document.querySelector("#payment-balance").textContent =
+    balance > 0 ? `${formatCurrency(balance)} remains for this month.` : "This rent period is fully paid.";
+
+  ownerPaymentConfirmations = [];
+  renderPaymentHistory(tenant);
+  renterInviteForm.reset();
+  document.querySelector("#renter-invite-link-row").hidden = true;
+  document.querySelector("#renter-invite-feedback").textContent = "";
+  void loadOwnerPaymentSubmissions(tenant);
+  void loadOwnerPaymentConfirmations(tenant);
   paymentForm.hidden = balance <= 0;
+  paymentEditForm.hidden = true;
   paymentForm.reset();
+  paymentEditForm.reset();
   paymentForm.elements.namedItem("date").value = localDateString();
   paymentForm.elements.namedItem("amount").max = String(balance);
   paymentForm.elements.namedItem("amount").value = balance > 0 ? String(balance) : "";
   document.querySelector("#payment-feedback").textContent = "";
-  paymentDialog.showModal();
+  if (!paymentDialog.open) paymentDialog.showModal();
 }
+
+paymentHistory.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const tenant = tenants.find((item) => item.id === activePaymentTenantId);
+  if (!tenant) return;
+  const invoice = tenant.invoices.find((item) => item.id === button.dataset.invoiceId);
+  const payment = invoice?.payments.find((item) => item.id === button.dataset.paymentId);
+  if (!invoice || !payment) return;
+
+  if (button.dataset.action === "edit-payment") {
+    activeEditingPaymentId = payment.id;
+    activeEditingInvoiceId = invoice.id;
+    const data = new FormData();
+    data.set("amount", String(payment.amount));
+    data.set("date", payment.date);
+    data.set("note", payment.note);
+    for (const [name, value] of data) {
+      paymentEditForm.elements.namedItem(name).value = value;
+    }
+    paymentForm.hidden = true;
+    paymentEditForm.hidden = false;
+    document.querySelector("#payment-edit-feedback").textContent = "";
+    return;
+  }
+
+  if (button.dataset.action !== "delete-payment") return;
+  if (!window.confirm("Delete this payment record? The rent balance will be recalculated.")) return;
+
+  const previousTenants = JSON.parse(JSON.stringify(tenants));
+  invoice.payments = invoice.payments.filter((item) => item.id !== payment.id);
+  const currentInvoice = getCurrentInvoice(tenant);
+  tenant.dueDate = currentInvoice.dueDate;
+  tenant.status = isInvoicePaid(currentInvoice) ? "paid" : "due";
+  if (!(await saveTenants())) {
+    tenants = previousTenants;
+    const restoredTenant = tenants.find((item) => item.id === activePaymentTenantId);
+    if (restoredTenant) openPaymentDialog(restoredTenant);
+    return;
+  }
+
+  render();
+  const updatedTenant = tenants.find((item) => item.id === activePaymentTenantId);
+  if (updatedTenant) {
+    openPaymentDialog(updatedTenant);
+    document.querySelector("#payment-feedback").textContent = "Payment deleted.";
+  }
+});
+
+paymentEditForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const tenant = tenants.find((item) => item.id === activePaymentTenantId);
+  const invoice = tenant?.invoices.find((item) => item.id === activeEditingInvoiceId);
+  const payment = invoice?.payments.find((item) => item.id === activeEditingPaymentId);
+  if (!tenant || !invoice || !payment || !paymentEditForm.reportValidity()) return;
+
+  const data = new FormData(paymentEditForm);
+  const amount = Number(data.get("amount"));
+  const date = String(data.get("date"));
+  const note = String(data.get("note")).trim();
+  const otherPayments = invoice.payments
+    .filter((item) => item.id !== payment.id)
+    .reduce((total, item) => total + item.amount, 0);
+  const maximumAmount = Math.max(0, invoice.amount - otherPayments);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > maximumAmount || !isValidDate(date)) {
+    document.querySelector("#payment-edit-feedback").textContent =
+      `Enter a valid payment amount no greater than ${formatCurrency(maximumAmount)}.`;
+    return;
+  }
+
+  const previousTenants = JSON.parse(JSON.stringify(tenants));
+  const wasPaid = isInvoicePaid(invoice);
+  payment.amount = amount;
+  payment.date = date;
+  payment.note = note;
+  if (!wasPaid && isInvoicePaid(invoice) && tenant.autoRenew && invoice === getCurrentInvoice(tenant)) {
+    tenant.invoices.push(createInvoice(nextDueDate(invoice.dueDate, tenant.dueDay), tenant.rent));
+  }
+  tenant.dueDate = getCurrentInvoice(tenant).dueDate;
+  tenant.status = isInvoicePaid(getCurrentInvoice(tenant)) ? "paid" : "due";
+
+  if (!(await saveTenants())) {
+    tenants = previousTenants;
+    const restoredTenant = tenants.find((item) => item.id === activePaymentTenantId);
+    if (restoredTenant) openPaymentDialog(restoredTenant);
+    return;
+  }
+
+  render();
+  const updatedTenant = tenants.find((item) => item.id === activePaymentTenantId);
+  if (updatedTenant) {
+    openPaymentDialog(updatedTenant);
+    document.querySelector("#payment-feedback").textContent = "Payment updated.";
+  }
+});
+
+authSignOutButton.addEventListener("click", async () => {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    authFeedback.textContent = error.message || "Couldn’t sign out. Please try again.";
+    console.error("Unable to sign out after an invitation error:", error);
+  }
+});
+
+chooseOwnerWorkspaceButton.addEventListener("click", async () => {
+  chooseOwnerWorkspaceButton.disabled = true;
+  workspaceChoiceFeedback.textContent = "";
+  try {
+    await showOwnerWorkspace(backendLoadGeneration);
+  } catch (error) {
+    workspaceChoiceFeedback.textContent = error.message || "Couldn’t open the owner workspace.";
+    console.error("Unable to open the owner workspace:", error);
+  } finally {
+    chooseOwnerWorkspaceButton.disabled = false;
+  }
+});
+
+chooseRenterWorkspaceButton.addEventListener("click", () => {
+  showRenterWorkspace(workspaceChoiceEmail.textContent);
+});
+
+workspaceChoiceSignOutButton.addEventListener("click", async () => {
+  workspaceChoiceSignOutButton.disabled = true;
+  workspaceChoiceFeedback.textContent = "";
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    workspaceChoiceFeedback.textContent = error.message || "Couldn’t sign out. Please try again.";
+    console.error("Unable to sign out from the workspace chooser:", error);
+  } finally {
+    workspaceChoiceSignOutButton.disabled = false;
+  }
+});
+
+renterTenanciesContainer.addEventListener("click", async (event) => {
+  const button = event.target.closest('button[data-action="confirm-renter-payment"]');
+  if (!button) return;
+  button.disabled = true;
+  const item = button.closest("li");
+  const status = item.querySelector(".payment-confirmation-status");
+  status.textContent = "Saving your confirmation…";
+  let confirmed = false;
+  try {
+    const { error } = await supabaseClient.rpc("confirm_rentwise_payment", {
+      p_owner_id: button.dataset.ownerId,
+      p_tenant_id: button.dataset.tenantId,
+      p_payment_id: button.dataset.paymentId,
+    });
+    if (error) throw error;
+    confirmed = true;
+    await loadRenterPortal();
+    document.querySelector("#renter-page-feedback").textContent =
+      "Your confirmation was saved. It does not change your rent status.";
+  } catch (error) {
+    if (confirmed) {
+      document.querySelector("#renter-page-feedback").textContent =
+        "Your confirmation was saved, but the page could not refresh. Reload to check its status.";
+    } else {
+      status.textContent = error.message || "Couldn’t save your confirmation. Please try again.";
+      button.disabled = false;
+    }
+    console.error("Unable to confirm a recorded rent payment:", error);
+  }
+});
+
+renterTenanciesContainer.addEventListener("submit", async (event) => {
+  const identityUploadForm = event.target.closest(".renter-identity-form");
+  if (identityUploadForm) {
+    event.preventDefault();
+    const formData = new FormData(identityUploadForm);
+    const file = formData.get("proof");
+    const feedback = identityUploadForm.querySelector('[role="status"]');
+    if (!identityFileExtension(file)) {
+      feedback.textContent = "Choose a JPG, PNG, WebP, or PDF document no larger than 5 MB.";
+      return;
+    }
+    if (formData.get("consent") !== "on") {
+      feedback.textContent = "Confirm that you consent to sharing and storing this document.";
+      return;
+    }
+
+    const submitButton = identityUploadForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    feedback.textContent = "Uploading your private identity document…";
+    let uploaded = false;
+    try {
+      await uploadIdentityProof(identityUploadForm.dataset.tenantId, file);
+      uploaded = true;
+      await loadRenterPortal();
+      document.querySelector("#renter-page-feedback").textContent =
+        "Your identity document was shared privately with the owner.";
+    } catch (error) {
+      if (uploaded) {
+        document.querySelector("#renter-page-feedback").textContent =
+          "Your document was uploaded, but the page could not refresh. Reload to check its status.";
+      } else {
+        feedback.textContent = error.message || "Couldn’t upload this identity document. Try again.";
+      }
+      console.error("Unable to submit a renter identity document:", error);
+    } finally {
+      submitButton.disabled = false;
+    }
+    return;
+  }
+
+  const paymentSubmissionForm = event.target.closest(".renter-payment-form");
+  if (!paymentSubmissionForm) return;
+  event.preventDefault();
+  const formData = new FormData(paymentSubmissionForm);
+  const file = formData.get("proof");
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "application/pdf": "pdf",
+  };
+  const feedback = paymentSubmissionForm.querySelector('[role="status"]');
+  if (!(file instanceof File) || !extensions[file.type] || file.size > 5 * 1024 * 1024) {
+    feedback.textContent = "Choose a JPG, PNG, WebP, or PDF receipt no larger than 5 MB.";
+    return;
+  }
+
+  const submitButton = paymentSubmissionForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  feedback.textContent = "Uploading your receipt…";
+  let submissionId = null;
+  let proofPath = null;
+  let finalizedSuccessfully = false;
+  try {
+    const { data, error } = await supabaseClient.rpc("start_rentwise_payment_submission", {
+      p_tenant_id: paymentSubmissionForm.dataset.tenantId,
+      p_invoice_id: paymentSubmissionForm.dataset.invoiceId,
+      p_amount: Number(formData.get("amount")),
+      p_payment_date: String(formData.get("paymentDate")),
+      p_note: String(formData.get("note")).trim(),
+      p_file_extension: extensions[file.type],
+    });
+    if (error) throw error;
+    submissionId = data[0].submission_id;
+    proofPath = data[0].proof_path;
+
+    const upload = await supabaseClient.storage
+      .from("rentwise-payment-proofs")
+      .upload(proofPath, file, { contentType: file.type, upsert: false });
+    if (upload.error) throw upload.error;
+
+    const finalized = await supabaseClient.rpc("finalize_rentwise_payment_submission", {
+      p_submission_id: submissionId,
+    });
+    if (finalized.error) throw finalized.error;
+    finalizedSuccessfully = true;
+    await loadRenterPortal();
+  } catch (error) {
+    if (!finalizedSuccessfully && submissionId && proofPath) {
+      const { error: removeError } = await supabaseClient.storage
+        .from("rentwise-payment-proofs")
+        .remove([proofPath]);
+      if (removeError) console.error("Unable to remove an incomplete receipt upload:", removeError);
+      const { error: cancelError } = await supabaseClient.rpc("cancel_rentwise_payment_submission", {
+        p_submission_id: submissionId,
+      });
+      if (cancelError) console.error("Unable to cancel an incomplete payment submission:", cancelError);
+    }
+    feedback.textContent = finalizedSuccessfully
+      ? "Your payment was submitted, but the page could not refresh. Reload to check its status."
+      : error.message || "Couldn’t submit this payment. Try again.";
+    console.error("Unable to submit renter payment:", error);
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+renterInviteForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const tenant = tenants.find((item) => item.id === activePaymentTenantId);
+  if (!tenant) return;
+  const email = String(new FormData(renterInviteForm).get("email")).trim();
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const token = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const feedback = document.querySelector("#renter-invite-feedback");
+  const submitButton = renterInviteForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  feedback.textContent = "";
+  try {
+    const { error } = await supabaseClient.rpc("create_rentwise_tenant_invite", {
+      p_tenant_id: tenant.id,
+      p_email: email,
+      p_token: token,
+    });
+    if (error) throw error;
+    const inviteUrl = new URL(window.location.origin);
+    inviteUrl.searchParams.set("invite", token);
+    document.querySelector("#renter-invite-link").value = inviteUrl.href;
+    document.querySelector("#renter-invite-link-row").hidden = false;
+    feedback.textContent = "Invitation created. Share this link privately; it expires in 7 days.";
+  } catch (error) {
+    feedback.textContent = error.message || "Couldn’t create the invitation.";
+    console.error("Unable to create renter invitation:", error);
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+document.querySelector("#copy-renter-invite").addEventListener("click", async () => {
+  const feedback = document.querySelector("#renter-invite-feedback");
+  try {
+    await navigator.clipboard.writeText(document.querySelector("#renter-invite-link").value);
+    feedback.textContent = "Invitation link copied. Share it only with the invited renter.";
+  } catch (error) {
+    feedback.textContent = "Couldn’t copy the link. Select and copy it manually.";
+    console.error("Unable to copy renter invitation:", error);
+  }
+});
+
+ownerPaymentSubmissions.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const submissionId = button.dataset.submissionId;
+  if (button.dataset.action === "review-payment") {
+    const decision = button.dataset.decision;
+    const reviewNote = decision === "reject"
+      ? window.prompt("Optional note for the renter explaining this decision:", "")
+      : "";
+    if (reviewNote === null) return;
+    if (decision === "approve" && !window.confirm("Approve this payment? It will update the rent balance.")) return;
+    button.disabled = true;
+    try {
+      const { error } = await supabaseClient.rpc("review_rentwise_payment_submission", {
+        p_submission_id: submissionId,
+        p_decision: decision,
+        p_review_note: reviewNote,
+      });
+      if (error) throw error;
+      const result = await supabaseClient
+        .from("rentwise_tenants")
+        .select("id, payload")
+        .eq("id", activePaymentTenantId)
+        .single();
+      if (result.error) throw result.error;
+      const updatedTenant = normalizeTenant(result.data.payload);
+      tenants = tenants.map((item) => item.id === updatedTenant.id ? updatedTenant : item);
+      cloudSnapshot.set(updatedTenant.id, JSON.stringify(updatedTenant));
+      render();
+      openPaymentDialog(updatedTenant);
+      document.querySelector("#payment-feedback").textContent =
+        decision === "approve" ? "Payment approved and rent updated." : "Payment rejected.";
+    } catch (error) {
+      button.disabled = false;
+      document.querySelector("#owner-review-feedback").textContent =
+        error.message || "Couldn’t review this payment.";
+      console.error("Unable to review renter payment:", error);
+    }
+  } else if (button.dataset.action === "delete-proof") {
+    if (!window.confirm("Permanently delete this receipt file? The payment record will remain.")) return;
+    button.disabled = true;
+    try {
+      const { data, error } = await supabaseClient
+        .from("rentwise_payment_submissions")
+        .select("proof_path")
+        .eq("id", submissionId)
+        .single();
+      if (error) throw error;
+      if (data.proof_path) {
+        const removed = await supabaseClient.storage
+          .from("rentwise-payment-proofs")
+          .remove([data.proof_path]);
+        if (removed.error) throw removed.error;
+        const cleared = await supabaseClient.rpc("clear_rentwise_payment_proof", {
+          p_submission_id: submissionId,
+        });
+        if (cleared.error) throw cleared.error;
+      }
+      const tenant = tenants.find((item) => item.id === activePaymentTenantId);
+      if (tenant) openPaymentDialog(tenant);
+    } catch (error) {
+      button.disabled = false;
+      document.querySelector("#owner-review-feedback").textContent =
+        error.message || "Couldn’t delete this receipt.";
+      console.error("Unable to delete payment receipt:", error);
+    }
+  }
+});
+
+document.querySelector("#renter-sign-out-button").addEventListener("click", async () => {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    document.querySelector("#renter-page-feedback").textContent =
+      error.message || "Couldn’t sign out. Please try again.";
+    console.error("Unable to sign out renter:", error);
+  }
+});
+
+document.querySelector("#cancel-payment-edit").addEventListener("click", () => {
+  paymentEditForm.hidden = true;
+  const tenant = tenants.find((item) => item.id === activePaymentTenantId);
+  paymentForm.hidden = !tenant || remainingBalance(getCurrentInvoice(tenant)) <= 0;
+  activeEditingPaymentId = null;
+  activeEditingInvoiceId = null;
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -1647,9 +2735,21 @@ form.addEventListener("submit", async (event) => {
   const reminderTemplate = String(formData.get("reminderTemplate")).trim() || DEFAULT_TEMPLATE;
   const reminderDaysBefore = Number(formData.get("reminderDaysBefore"));
   const autoRenew = formData.get("autoRenew") === "on";
+  const identityProofFile = formData.get("identityProof");
+  const hasIdentityProof = identityProofFile instanceof File && identityProofFile.size > 0;
+  const identityProofConsent = formData.get("identityProofConsent") === "on";
 
   if (!name || !phone || !property || !Number.isFinite(rent) || rent <= 0 || !isValidDate(dueDate)) {
     formFeedback.textContent = "Please enter valid details for every required field.";
+    return;
+  }
+  if (
+    hasIdentityProof &&
+    (!identityFileExtension(identityProofFile) || !identityProofConsent)
+  ) {
+    formFeedback.textContent = !identityFileExtension(identityProofFile)
+      ? "Choose a JPG, PNG, WebP, or PDF identity document no larger than 5 MB."
+      : "Confirm that the renter agreed to store and share this identity document.";
     return;
   }
 
@@ -1687,7 +2787,18 @@ form.addEventListener("submit", async (event) => {
     }
     setFormMode();
     render();
-    formFeedback.textContent = "Tenant details updated.";
+    if (hasIdentityProof) {
+      try {
+        await uploadIdentityProof(tenant.id, identityProofFile);
+        formFeedback.textContent = "Tenant details updated and the private identity document was uploaded.";
+      } catch (error) {
+        formFeedback.textContent =
+          `Tenant details were updated, but the identity document could not be uploaded: ${error.message || "Please try again."}`;
+        console.error("Unable to upload the owner's identity document:", error);
+      }
+    } else {
+      formFeedback.textContent = "Tenant details updated.";
+    }
     return;
   }
 
@@ -1716,7 +2827,18 @@ form.addEventListener("submit", async (event) => {
   }
   setFormMode();
   render();
-  formFeedback.textContent = "Tenant added.";
+  if (hasIdentityProof) {
+    try {
+      await uploadIdentityProof(tenant.id, identityProofFile);
+      formFeedback.textContent = "Tenant added and the private identity document was uploaded.";
+    } catch (error) {
+      formFeedback.textContent =
+        `Tenant was added, but the identity document could not be uploaded: ${error.message || "Please try again."}`;
+      console.error("Unable to upload the owner's identity document:", error);
+    }
+  } else {
+    formFeedback.textContent = "Tenant added.";
+  }
 });
 
 document.querySelector("#cancel-edit").addEventListener("click", () => setFormMode());
@@ -1806,10 +2928,25 @@ tenantList.addEventListener("click", async (event) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     form.elements.namedItem("name").focus();
   } else if (actionButton.dataset.action === "delete") {
-    if (!window.confirm(`Remove ${tenant.name} and all their tenant data, including payment history, notes, references, identity checks, and move-out feedback?`)) return;
+    if (!window.confirm(`Remove ${tenant.name} and all their tenant data, including any stored identity document?`)) return;
+    let identityProofRemoved = false;
+    try {
+      identityProofRemoved = await deleteTenantIdentityProofs(tenant.id);
+    } catch (error) {
+      storageFeedback.textContent =
+        `The tenant was not removed because the private identity document could not be deleted: ${error.message || "Please try again."}`;
+      console.error("Unable to remove identity documents with tenant:", error);
+      return;
+    }
     const previousTenants = tenants;
     tenants = tenants.filter((item) => item.id !== tenant.id);
-    if (!(await saveTenants())) tenants = previousTenants;
+    if (!(await saveTenants())) {
+      tenants = previousTenants;
+      if (identityProofRemoved) {
+        storageFeedback.textContent =
+          "The tenant could not be removed from your account, but the identity document was permanently deleted.";
+      }
+    }
     else if (editingTenantId === tenant.id) setFormMode();
     render();
   }
@@ -1858,6 +2995,49 @@ verificationList.addEventListener("click", async (event) => {
       document.querySelector("#verification-feedback").textContent = "Identity-check record deleted.";
     }
     renderVerification();
+  }
+});
+
+identityProofList.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const proofId = button.dataset.proofId;
+  button.disabled = true;
+  identityProofFeedback.textContent = "";
+  try {
+    if (button.dataset.action === "review-identity-proof") {
+      const { error } = await supabaseClient.rpc("review_rentwise_identity_proof", {
+        p_proof_id: proofId,
+      });
+      if (error) throw error;
+    } else if (button.dataset.action === "delete-identity-proof") {
+      if (!window.confirm("Permanently delete this private identity document?")) {
+        button.disabled = false;
+        return;
+      }
+      const { data, error } = await supabaseClient
+        .from("rentwise_identity_proofs")
+        .select("proof_path")
+        .eq("id", proofId)
+        .single();
+      if (error) throw error;
+      const removed = await supabaseClient.storage
+        .from("rentwise-identity-proofs")
+        .remove([data.proof_path]);
+      if (removed.error) throw removed.error;
+      const deleted = await supabaseClient.rpc("delete_rentwise_identity_proof", {
+        p_proof_id: proofId,
+      });
+      if (deleted.error) throw deleted.error;
+    } else {
+      button.disabled = false;
+      return;
+    }
+    await loadOwnerIdentityProofs(activeVerificationTenantId);
+  } catch (error) {
+    button.disabled = false;
+    identityProofFeedback.textContent = error.message || "Couldn’t update this identity document.";
+    console.error("Unable to update a private identity document:", error);
   }
 });
 
@@ -1967,7 +3147,7 @@ verificationForm.addEventListener("submit", async (event) => {
   verificationDialog.close();
   renderVerification();
   document.querySelector("#verification-feedback").textContent =
-    "Owner-entered check saved. No ID number or document copy was stored.";
+    "Owner-entered check saved. Rentwise does not independently verify identity.";
 });
 
 async function saveMoveOutResponse(party, event) {
@@ -2173,6 +3353,26 @@ importFile.addEventListener("change", async () => {
   }
 });
 
+ownerSignInOption.addEventListener("click", () => selectAuthRole("owner"));
+renterSignInOption.addEventListener("click", () => selectAuthRole("renter"));
+
+backToAuthChoicesButton.addEventListener("click", async () => {
+  if (activeUserId && supabaseClient) {
+    backToAuthChoicesButton.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) throw error;
+    } catch (error) {
+      authFeedback.textContent = error.message || "Couldn’t sign out. Please try again.";
+      console.error("Unable to change the sign-in option:", error);
+    } finally {
+      backToAuthChoicesButton.disabled = false;
+    }
+    return;
+  }
+  showAuthRolePicker();
+});
+
 authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!supabaseClient) return;
@@ -2262,11 +3462,11 @@ backToSignInButton.addEventListener("click", async () => {
     if (error) throw error;
     passwordRecoveryMode = false;
     passwordRecoveryForm.hidden = true;
-    authForm.hidden = false;
-    authTitle.textContent = "Sign in to Rentwise";
-    authIntro.textContent = "Create an account or sign in to access your private rental records.";
     newPasswordInput.value = "";
     confirmNewPasswordInput.value = "";
+    if (pendingInviteToken) selectAuthRole("renter");
+    else if (selectedAuthRole) selectAuthRole(selectedAuthRole);
+    else showAuthRolePicker();
     passwordRecoveryFeedback.textContent = "";
   } catch (error) {
     passwordRecoveryFeedback.textContent = error.message || "Couldn’t return to sign in. Please try again.";
@@ -2290,7 +3490,9 @@ signUpButton.addEventListener("click", async () => {
     const { data, error } = await supabaseClient.auth.signUp({
       email: authEmailInput.value.trim(),
       password: authPasswordInput.value,
-      options: { emailRedirectTo: window.location.origin },
+      options: {
+        emailRedirectTo: pendingInviteToken ? window.location.href : window.location.origin,
+      },
     });
     if (error) throw error;
     authFeedback.textContent = data.session
