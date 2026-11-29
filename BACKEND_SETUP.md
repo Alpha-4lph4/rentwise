@@ -66,6 +66,14 @@ tenancy. Documents remain until the owner deletes them; they are not public and
 are not automatically verified by Rentwise. Upload only when necessary and
 with the renter’s explicit consent, and follow applicable local law.
 
+Then run `supabase/owner_requests.sql`. It enables owners to send general tasks
+or optional identity-document requests from a tenancy’s Payments dialog. Renters
+can review requests from the notification bell, complete or decline general
+requests with an optional response, and decline identity requests. An identity
+request is marked complete only after the renter consents and successfully
+uploads a document. Payment-correction notices show the owner’s latest rejection
+for each rent period and link back to the renter’s payment form.
+
 For renter email confirmation links, add `https://YOUR-PAGES-DOMAIN/**` to the
 Supabase Authentication allowed redirect URLs. Keep the local development
 redirect there as well. Owners create a one-time invitation link from a
@@ -74,3 +82,8 @@ Submitted amounts do not affect rent status until the owner approves them.
 Approved and rejected receipts remain private until the owner deletes them.
 Accounts with both owner records and renter access can choose a workspace after
 sign-in; accounts with only one role open that workspace directly.
+
+Pending renter payment submissions appear in the owner dashboard’s notification
+bell, which opens a list of requests to review. The pending count refreshes every
+30 seconds while the owner workspace is open and when the page becomes visible.
+Renter request and payment-correction notifications use the same refresh interval.

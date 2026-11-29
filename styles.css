@@ -132,6 +132,53 @@ a {
   gap: 17px;
 }
 
+.owner-notification-button {
+  position: relative;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid #e8e5f1;
+  border-radius: 9px;
+  color: #71679f;
+  background: #fff;
+  cursor: pointer;
+}
+
+.owner-notification-button:hover {
+  border-color: #d6d0e9;
+  background: #f4f2fa;
+}
+
+.owner-notification-button:focus-visible {
+  outline: 3px solid rgb(112 101 170 / 22%);
+  outline-offset: 2px;
+}
+
+.owner-notification-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.owner-notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  place-items: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  background: #bd4d4d;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .primary-nav {
   display: flex;
   align-items: center;
@@ -895,6 +942,10 @@ input[type="date"] {
   background: #f4f2fa;
 }
 
+.owner-notification-button {
+  min-height: 40px;
+}
+
 .card-action {
   min-height: 27px;
   padding: 0 7px;
@@ -1429,6 +1480,7 @@ input[type="date"] {
 }
 
 .payment-invite-section,
+.payment-request-section,
 .payment-review-section {
   margin-top: 18px;
   padding-top: 15px;
@@ -1436,9 +1488,98 @@ input[type="date"] {
 }
 
 .payment-invite-section h3,
+.payment-request-section h3,
 .payment-review-section h3 {
   margin: 0 0 8px;
   font-size: 13px;
+}
+
+.payment-request-section form {
+  display: grid;
+  gap: 10px;
+}
+
+.payment-request-section textarea {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.owner-request-list,
+.renter-notification-list {
+  display: grid;
+  gap: 9px;
+}
+
+.owner-request-list {
+  margin-top: 12px;
+}
+
+.owner-request-item,
+.renter-notification-item {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.owner-request-item strong,
+.renter-notification-item strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.owner-request-item p,
+.renter-notification-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.owner-request-status {
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 12px;
+  color: #71679f;
+  background: #f4f2fa;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.owner-request-status-completed {
+  color: #2f7659;
+  background: #edf7f1;
+}
+
+.owner-request-status-declined,
+.owner-request-status-closed {
+  color: #765d5d;
+  background: #f7f1f1;
+}
+
+.owner-request-item .button {
+  justify-self: start;
+  min-height: 34px;
+  padding: 0 10px;
+}
+
+.owner-request-empty,
+.renter-notification-empty {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .payment-review-card {
@@ -1466,7 +1607,90 @@ input[type="date"] {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
-  margin-top: 9px;
+}
+
+.owner-notifications-dialog {
+  width: min(520px, calc(100% - 32px));
+}
+
+.owner-notification-list {
+  display: grid;
+  gap: 9px;
+}
+
+.owner-notification-item {
+  display: grid;
+  gap: 6px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.owner-notification-item strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.owner-notification-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.owner-notification-item .button {
+  justify-self: start;
+  min-height: 36px;
+  margin-top: 3px;
+  padding: 0 11px;
+}
+
+.owner-notification-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.renter-notifications-dialog {
+  width: min(560px, calc(100% - 32px));
+}
+
+.renter-notification-context {
+  font-weight: 600;
+}
+
+.renter-notification-consent {
+  padding: 8px;
+  border-radius: 7px;
+  background: #fbfaff;
+}
+
+.renter-request-response {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.renter-notification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.renter-notification-actions .button,
+.renter-notification-item > .button {
+  min-height: 36px;
+  padding: 0 11px;
 }
 
 .invite-link-row {
@@ -1497,6 +1721,11 @@ input[type="date"] {
   padding: 16px max(24px, calc((100% - 1040px) / 2));
   border-bottom: 1px solid var(--line);
   background: var(--surface);
+}
+
+#renter-account-email {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .renter-main {
@@ -1943,7 +2172,18 @@ input[type="date"] {
   }
 
   .topbar-right {
-    gap: 11px;
+    gap: 8px;
+  }
+
+  .renter-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  #renter-account-email {
+    margin-left: auto;
+    font-size: 10px;
   }
 
   .primary-nav {

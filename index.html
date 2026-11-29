@@ -101,6 +101,20 @@
           </span>
           <span>rentwise</span>
         </a>
+        <button
+          class="owner-notification-button renter-notification-button"
+          id="renter-notifications-button"
+          type="button"
+          aria-label="Owner requests and payment notifications"
+          aria-haspopup="dialog"
+          aria-controls="renter-notifications-dialog"
+          title="Owner requests and payment notifications"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="owner-notification-count" id="renter-notification-count" aria-live="polite" aria-atomic="true" hidden></span>
+        </button>
         <span id="renter-account-email"></span>
         <button class="tool-button" id="renter-sign-out-button" type="button">Sign out</button>
       </header>
@@ -113,6 +127,21 @@
         <div id="renter-tenancies"></div>
       </main>
     </section>
+    <dialog class="message-dialog renter-notifications-dialog" id="renter-notifications-dialog" aria-labelledby="renter-notifications-title">
+      <div class="dialog-top">
+        <span class="dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </span>
+        <button class="icon-button close-renter-notifications" type="button" aria-label="Close owner requests">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="eyebrow">OWNER REQUESTS</p>
+      <h2 id="renter-notifications-title">Requests and payment updates</h2>
+      <p class="dialog-copy">Review owner requests and payment updates. You can decline identity-document requests; sharing a document is always optional.</p>
+      <div class="renter-notification-list" id="renter-notification-list"></div>
+      <p class="form-feedback" id="renter-notification-feedback" role="status" aria-live="polite"></p>
+    </dialog>
     <div class="app-shell" id="app-shell" hidden>
       <header class="topbar">
         <a class="brand" href="#" aria-label="Rentwise home">
@@ -132,6 +161,20 @@
         </nav>
         <div class="topbar-right">
           <span class="demo-label" id="account-email"></span>
+          <button
+            class="owner-notification-button"
+            id="owner-notifications-button"
+            type="button"
+            aria-label="Payment review notifications"
+            aria-haspopup="dialog"
+            aria-controls="owner-notifications-dialog"
+            title="Payment review notifications"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="owner-notification-count" id="owner-notification-count" aria-live="polite" aria-atomic="true" hidden></span>
+          </button>
           <button class="tool-button" id="sign-out-button" type="button">Sign out</button>
         </div>
       </header>
@@ -625,6 +668,30 @@
           <button class="button button-secondary" id="copy-renter-invite" type="button">Copy link</button>
         </div>
       </section>
+      <section class="payment-request-section">
+        <h3>Requests for renter</h3>
+        <p class="dialog-copy">Send a task or request an identity document. Identity requests are optional; the renter decides whether to share a document and must consent.</p>
+        <form id="owner-request-form">
+          <label class="field">
+            <span>Request type</span>
+            <select name="requestType" required>
+              <option value="general">General task or message</option>
+              <option value="identity_document">Identity document request</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Title</span>
+            <input name="title" type="text" maxlength="120" required />
+          </label>
+          <label class="field">
+            <span>Details</span>
+            <textarea name="details" rows="3" maxlength="1000" required></textarea>
+          </label>
+          <button class="button button-secondary" type="submit">Send request</button>
+          <p class="form-feedback" id="owner-request-feedback" role="status" aria-live="polite"></p>
+        </form>
+        <div class="owner-request-list" id="owner-request-list"></div>
+      </section>
       <section class="payment-review-section">
         <h3>Renter submissions</h3>
         <div id="owner-payment-submissions"></div>
@@ -677,6 +744,22 @@
         <p class="form-feedback" id="payment-edit-feedback" role="status" aria-live="polite"></p>
       </form>
       <p class="form-feedback" id="payment-feedback" role="status" aria-live="polite"></p>
+    </dialog>
+
+    <dialog class="message-dialog owner-notifications-dialog" id="owner-notifications-dialog" aria-labelledby="owner-notifications-title">
+      <div class="dialog-top">
+        <span class="dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </span>
+        <button class="icon-button close-owner-notifications" type="button" aria-label="Close payment notifications">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="eyebrow">PAYMENT REVIEWS</p>
+      <h2 id="owner-notifications-title">Pending renter payments</h2>
+      <p class="dialog-copy">Review renter-submitted payments that are waiting for your approval.</p>
+      <div class="owner-notification-list" id="owner-notification-list"></div>
+      <p class="form-feedback" id="owner-notification-feedback" role="status" aria-live="polite"></p>
     </dialog>
 
     <dialog class="message-dialog reference-dialog" id="reference-dialog" aria-labelledby="reference-dialog-title">

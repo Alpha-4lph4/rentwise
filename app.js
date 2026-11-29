@@ -350,6 +350,19 @@ const workspaceChoiceSignOutButton = document.querySelector("#workspace-choice-s
 const renterTenanciesContainer = document.querySelector("#renter-tenancies");
 const renterInviteForm = document.querySelector("#renter-invite-form");
 const ownerPaymentSubmissions = document.querySelector("#owner-payment-submissions");
+const ownerRequestForm = document.querySelector("#owner-request-form");
+const ownerRequestFeedback = document.querySelector("#owner-request-feedback");
+const ownerRequestList = document.querySelector("#owner-request-list");
+const ownerNotificationsButton = document.querySelector("#owner-notifications-button");
+const ownerNotificationCount = document.querySelector("#owner-notification-count");
+const ownerNotificationsDialog = document.querySelector("#owner-notifications-dialog");
+const ownerNotificationList = document.querySelector("#owner-notification-list");
+const ownerNotificationFeedback = document.querySelector("#owner-notification-feedback");
+const renterNotificationsButton = document.querySelector("#renter-notifications-button");
+const renterNotificationCount = document.querySelector("#renter-notification-count");
+const renterNotificationsDialog = document.querySelector("#renter-notifications-dialog");
+const renterNotificationList = document.querySelector("#renter-notification-list");
+const renterNotificationFeedback = document.querySelector("#renter-notification-feedback");
 let storageLoadFailed = false;
 let passwordRecoveryMode = false;
 let pendingInviteToken = new URLSearchParams(window.location.search).get("invite");
@@ -363,6 +376,12 @@ let activePaymentTenantId = null;
 let activeEditingPaymentId = null;
 let activeEditingInvoiceId = null;
 let ownerPaymentConfirmations = [];
+let ownerPaymentNotifications = [];
+let ownerPaymentNotificationPollingTimer = null;
+let ownerPaymentNotificationGeneration = 0;
+let renterNotifications = [];
+let renterNotificationPollingTimer = null;
+let renterNotificationGeneration = 0;
 let activeReferenceTenantId = null;
 let activeVerificationTenantId = null;
 let activeMoveOutTenantId = null;
@@ -674,6 +693,10 @@ async function activateSession(session) {
   const userId = user?.id ?? null;
   if (userId && userId === activeUserId) return;
 
+  if (userId !== activeUserId) {
+    stopOwnerPaymentNotificationPolling();
+    stopRenterNotificationPolling();
+  }
   const generation = ++backendLoadGeneration;
   activeUserId = userId;
   authView.hidden = false;
@@ -772,6 +795,7 @@ async function activateSession(session) {
 
 async function showOwnerWorkspace(generation) {
   if (generation !== backendLoadGeneration) return;
+  stopRenterNotificationPolling();
   if (tenants.length === 0 && legacyTenants.length > 0) {
     const importLegacy = window.confirm(
       `This account has no tenant records. Import ${legacyTenants.length} record(s) saved in this browser?`,
@@ -797,21 +821,26 @@ async function showOwnerWorkspace(generation) {
   renterView.hidden = true;
   appShell.hidden = false;
   render();
+  startOwnerPaymentNotificationPolling();
   if (needsLanguageChoice) languageDialog.showModal();
   else maybeShowOnboarding();
 }
 
 function showRenterWorkspace(email) {
+  stopOwnerPaymentNotificationPolling();
   renterAccountEmail.textContent = email ?? "Signed in";
   authView.hidden = true;
   workspaceChoiceView.hidden = true;
   appShell.hidden = true;
   renterView.hidden = false;
+  startRenterNotificationPolling();
 }
 
 function showPasswordRecovery() {
   passwordRecoveryMode = true;
   backendLoadGeneration += 1;
+  stopOwnerPaymentNotificationPolling();
+  stopRenterNotificationPolling();
   activeUserId = null;
   authView.hidden = false;
   workspaceChoiceView.hidden = true;
@@ -926,6 +955,7 @@ async function loadRenterPortal() {
     renterIdentityProofMap.set(tenancy.tenant_id, identityResult.data);
   }
   renderRenterPortal();
+  void refreshRenterNotifications();
 }
 
 function renderRenterPortal() {
@@ -1095,6 +1125,244 @@ function renderRenterPortal() {
     }
     renterTenanciesContainer.append(card);
   }
+}
+
+function updateRenterNotificationCount() {
+  const count = renterNotifications.length;
+  renterNotificationCount.hidden = count === 0;
+  renterNotificationCount.textContent = count > 99 ? "99+" : String(count);
+  const label = count === 1
+    ? "1 owner request or payment update"
+    : `${count} owner requests or payment updates`;
+  renterNotificationsButton.setAttribute("aria-label", count ? label : "Owner requests and payment notifications");
+  renterNotificationsButton.title = count ? label : "Owner requests and payment notifications";
+}
+
+function renderRenterNotificationList() {
+  renterNotificationList.replaceChildren();
+  if (renterNotifications.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "renter-notification-empty";
+    empty.textContent = "You’re all caught up. There are no owner requests or payment updates.";
+    renterNotificationList.append(empty);
+    return;
+  }
+
+  for (const notification of renterNotifications) {
+    const tenancy = renterTenancies.find((item) => item.tenant_id === notification.tenant_id);
+    const item = document.createElement("article");
+    item.className = "renter-notification-item";
+    const heading = document.createElement("strong");
+    const detail = document.createElement("p");
+    const label = document.createElement("p");
+    label.className = "renter-notification-context";
+    label.textContent = tenancy
+      ? `${tenancy.tenant_name} · ${tenancy.property}`
+      : "Rental update";
+    item.append(label);
+
+    if (notification.kind === "owner-request") {
+      heading.textContent = notification.title;
+      detail.textContent = notification.details || "Your owner has sent you a request.";
+      item.append(heading, detail);
+      if (notification.request_type === "identity_document") {
+        const consent = document.createElement("p");
+        consent.className = "renter-notification-consent";
+        consent.textContent =
+          "Sharing an identity document is optional. Upload only if you consent; you can decline this request.";
+        item.append(consent);
+      }
+
+      const response = document.createElement("textarea");
+      response.className = "renter-request-response";
+      response.rows = 2;
+      response.maxLength = 500;
+      response.placeholder = "Optional response to your owner";
+      response.setAttribute("aria-label", `Optional response to ${notification.title}`);
+      item.append(response);
+
+      const actions = document.createElement("div");
+      actions.className = "renter-notification-actions";
+      if (notification.request_type === "identity_document") {
+        const upload = document.createElement("button");
+        upload.type = "button";
+        upload.className = "button button-primary";
+        upload.dataset.action = "upload-identity-request";
+        upload.dataset.notificationKey = `${notification.kind}:${notification.id}`;
+        upload.textContent = "Review and upload";
+        actions.append(upload);
+      } else {
+        const complete = document.createElement("button");
+        complete.type = "button";
+        complete.className = "button button-primary";
+        complete.dataset.action = "resolve-owner-request";
+        complete.dataset.resolution = "complete";
+        complete.dataset.requestId = notification.id;
+        complete.textContent = "Mark complete";
+        actions.append(complete);
+      }
+      const decline = document.createElement("button");
+      decline.type = "button";
+      decline.className = "button button-secondary";
+      decline.dataset.action = "resolve-owner-request";
+      decline.dataset.resolution = "decline";
+      decline.dataset.requestId = notification.id;
+      decline.textContent = "Decline";
+      actions.append(decline);
+      item.append(actions);
+    } else if (notification.kind === "payment-correction") {
+      heading.textContent = "Payment needs correction";
+      detail.textContent =
+        `${formatCurrency(Number(notification.amount))} · paid ${formatDate(notification.payment_date)}`;
+      const ownerNote = document.createElement("p");
+      ownerNote.textContent = notification.review_note ||
+        "Please review the payment details and submit the corrected information.";
+      item.append(heading, detail, ownerNote);
+      const review = document.createElement("button");
+      review.type = "button";
+      review.className = "button button-primary";
+      review.dataset.action = "review-payment-correction";
+      review.dataset.notificationKey = `${notification.kind}:${notification.id}`;
+      review.textContent = "Review payment";
+      item.append(review);
+    } else {
+      heading.textContent = "Confirm recorded payment";
+      detail.textContent =
+        `${formatCurrency(Number(notification.amount))} · ${formatDate(notification.payment_date)}`;
+      const explanation = document.createElement("p");
+      explanation.textContent =
+        "You can optionally confirm that this amount matches your records. This does not change your rent status.";
+      item.append(heading, detail, explanation);
+      const confirm = document.createElement("button");
+      confirm.type = "button";
+      confirm.className = "button button-primary";
+      confirm.dataset.action = "confirm-payment-notification";
+      confirm.dataset.notificationKey = `${notification.kind}:${notification.payment_id}`;
+      confirm.textContent = "Review and confirm";
+      item.append(confirm);
+    }
+
+    renterNotificationList.append(item);
+  }
+}
+
+async function refreshRenterNotifications() {
+  const renterId = activeUserId;
+  if (!renterId || !supabaseClient || renterView.hidden) return false;
+
+  const tenantIds = renterTenancies.map((tenancy) => tenancy.tenant_id);
+  if (tenantIds.length === 0) {
+    renterNotifications = [];
+    renterNotificationFeedback.textContent = "";
+    updateRenterNotificationCount();
+    renderRenterNotificationList();
+    return true;
+  }
+
+  const generation = ++renterNotificationGeneration;
+  try {
+    const [requestResult, submissionResult, paymentResult] = await Promise.all([
+      supabaseClient
+        .from("rentwise_owner_requests")
+        .select("id, tenant_id, request_type, title, details, created_at")
+        .in("tenant_id", tenantIds)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(100),
+      supabaseClient
+        .from("rentwise_payment_submissions")
+        .select("id, owner_id, tenant_id, invoice_id, amount, payment_date, review_note, status, created_at")
+        .eq("renter_user_id", renterId)
+        .in("status", ["pending", "approved", "rejected"])
+        .order("created_at", { ascending: false })
+        .limit(100),
+      supabaseClient.rpc("get_rentwise_renter_payment_records"),
+    ]);
+    if (generation !== renterNotificationGeneration || renterId !== activeUserId || renterView.hidden) return false;
+
+    const errors = [];
+    if (requestResult.error) errors.push(`Owner requests: ${requestResult.error.message}`);
+    if (submissionResult.error) errors.push(`Payment corrections: ${submissionResult.error.message}`);
+    if (paymentResult.error) errors.push(`Payment confirmations: ${paymentResult.error.message}`);
+    const notifications = [];
+
+    if (!requestResult.error) {
+      notifications.push(
+        ...(requestResult.data ?? []).map((request) => ({ ...request, kind: "owner-request" })),
+      );
+    }
+    if (!submissionResult.error) {
+      const latestSubmissionByInvoice = new Map();
+      for (const submission of submissionResult.data ?? []) {
+        const key = `${submission.owner_id}:${submission.tenant_id}:${submission.invoice_id}`;
+        if (!latestSubmissionByInvoice.has(key)) latestSubmissionByInvoice.set(key, submission);
+      }
+      notifications.push(
+        ...[...latestSubmissionByInvoice.values()]
+          .filter((submission) => submission.status === "rejected")
+          .map((submission) => ({ ...submission, kind: "payment-correction" })),
+      );
+    }
+    if (!paymentResult.error) {
+      notifications.push(
+        ...(paymentResult.data ?? [])
+          .filter((payment) => !payment.renter_confirmed)
+          .map((payment) => ({
+            ...payment,
+            id: payment.payment_id,
+            created_at: payment.payment_date,
+            kind: "payment-confirmation",
+          })),
+      );
+    }
+    renterNotifications = notifications.sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    );
+    renterNotificationFeedback.textContent = errors.join(" · ");
+    renterNotificationsButton.title = errors.length
+      ? "Some notifications could not be refreshed. Click to view details."
+      : renterNotifications.length
+        ? `${renterNotifications.length} owner requests or payment updates`
+        : "Owner requests and payment notifications";
+    updateRenterNotificationCount();
+    renderRenterNotificationList();
+    return errors.length === 0;
+  } catch (error) {
+    if (generation !== renterNotificationGeneration || renterId !== activeUserId) return false;
+    renterNotificationFeedback.textContent =
+      error.message || "Couldn’t load owner requests and payment updates. Please try again.";
+    renterNotificationsButton.title = "Notifications could not be refreshed. Click to retry.";
+    console.error("Unable to refresh renter notifications:", error);
+    return false;
+  }
+}
+
+function startRenterNotificationPolling() {
+  window.clearInterval(renterNotificationPollingTimer);
+  void refreshRenterNotifications();
+  renterNotificationPollingTimer = window.setInterval(() => {
+    if (!document.hidden) void refreshRenterNotifications();
+  }, 30_000);
+}
+
+function stopRenterNotificationPolling() {
+  window.clearInterval(renterNotificationPollingTimer);
+  renterNotificationPollingTimer = null;
+  renterNotificationGeneration += 1;
+  renterNotifications = [];
+  updateRenterNotificationCount();
+  renderRenterNotificationList();
+  renterNotificationFeedback.textContent = "";
+  if (renterNotificationsDialog.open) renterNotificationsDialog.close();
+}
+
+function focusRenterElement(element, focusTarget = element) {
+  element.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "center",
+  });
+  if (focusTarget === element && !element.hasAttribute("tabindex")) element.tabIndex = -1;
+  focusTarget.focus();
 }
 
 async function initializeBackend() {
@@ -2196,6 +2464,181 @@ async function loadOwnerPaymentSubmissions(tenant) {
   }
 }
 
+function renderOwnerRequestList(requests) {
+  ownerRequestList.replaceChildren();
+  if (requests.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "owner-request-empty";
+    empty.textContent = "No requests have been sent for this tenancy.";
+    ownerRequestList.append(empty);
+    return;
+  }
+
+  for (const request of requests) {
+    const item = document.createElement("article");
+    item.className = "owner-request-item";
+    const heading = document.createElement("strong");
+    heading.textContent = request.title;
+    const status = document.createElement("span");
+    status.className = `owner-request-status owner-request-status-${request.status}`;
+    status.textContent = request.status === "pending"
+      ? "Pending"
+      : request.status === "completed" ? "Completed"
+        : request.status === "declined" ? "Declined" : "Closed";
+    item.append(heading, status);
+    if (request.request_type === "identity_document") {
+      const type = document.createElement("p");
+      type.textContent = "Optional identity-document request";
+      item.append(type);
+    }
+    if (request.details) {
+      const details = document.createElement("p");
+      details.textContent = request.details;
+      item.append(details);
+    }
+    if (request.response) {
+      const response = document.createElement("p");
+      response.textContent = `Renter response: ${request.response}`;
+      item.append(response);
+    }
+    if (request.status === "pending") {
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "button button-secondary";
+      close.dataset.action = "close-owner-request";
+      close.dataset.requestId = request.id;
+      close.textContent = "Close request";
+      item.append(close);
+    }
+    ownerRequestList.append(item);
+  }
+}
+
+async function loadOwnerRequests(tenantId) {
+  ownerRequestList.replaceChildren();
+  ownerRequestFeedback.textContent = "";
+  try {
+    const { data, error } = await supabaseClient
+      .from("rentwise_owner_requests")
+      .select("id, request_type, title, details, status, response, created_at")
+      .eq("owner_id", activeUserId)
+      .eq("tenant_id", tenantId)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) throw error;
+    if (activePaymentTenantId !== tenantId) return;
+    renderOwnerRequestList(data ?? []);
+  } catch (error) {
+    if (activePaymentTenantId !== tenantId) return;
+    ownerRequestFeedback.textContent =
+      error.message || "Couldn’t load requests for this renter.";
+    console.error("Unable to load owner requests:", error);
+  }
+}
+
+function updateOwnerNotificationCount() {
+  const count = ownerPaymentNotifications.length;
+  ownerNotificationCount.hidden = count === 0;
+  ownerNotificationCount.textContent = count > 99 ? "99+" : String(count);
+  const label = count === 1
+    ? "1 payment waiting for your review"
+    : `${count} payments waiting for your review`;
+  ownerNotificationsButton.setAttribute("aria-label", count ? label : "Payment review notifications");
+  ownerNotificationsButton.title = count ? label : "Payment review notifications";
+}
+
+function renderOwnerNotificationList() {
+  ownerNotificationList.replaceChildren();
+  if (ownerPaymentNotifications.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "owner-notification-empty";
+    empty.textContent = "No renter payment submissions are waiting for your review.";
+    ownerNotificationList.append(empty);
+    return;
+  }
+
+  for (const submission of ownerPaymentNotifications) {
+    const tenant = tenants.find((item) => item.id === submission.tenant_id);
+    const item = document.createElement("article");
+    item.className = "owner-notification-item";
+
+    const heading = document.createElement("strong");
+    heading.textContent = tenant
+      ? `${tenant.name} · ${tenant.property}`
+      : "Renter payment";
+    item.append(heading);
+
+    const details = document.createElement("p");
+    details.textContent =
+      `${formatCurrency(Number(submission.amount))} · ${formatDate(submission.payment_date)}`;
+    item.append(details);
+
+    if (submission.note) {
+      const note = document.createElement("p");
+      note.textContent = `Renter note: ${submission.note}`;
+      item.append(note);
+    }
+
+    const reviewButton = document.createElement("button");
+    reviewButton.type = "button";
+    reviewButton.className = "button button-secondary";
+    reviewButton.dataset.tenantId = submission.tenant_id;
+    reviewButton.textContent = "Review payment";
+    item.append(reviewButton);
+
+    ownerNotificationList.append(item);
+  }
+}
+
+async function refreshOwnerPaymentNotifications() {
+  const ownerId = activeUserId;
+  if (!ownerId || !supabaseClient || appShell.hidden) return;
+
+  const generation = ++ownerPaymentNotificationGeneration;
+  try {
+    const { data, error } = await supabaseClient
+      .from("rentwise_payment_submissions")
+      .select("id, tenant_id, amount, payment_date, note, created_at")
+      .eq("owner_id", ownerId)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    if (generation !== ownerPaymentNotificationGeneration || ownerId !== activeUserId) return;
+
+    ownerPaymentNotifications = data;
+    ownerNotificationFeedback.textContent = "";
+    updateOwnerNotificationCount();
+    renderOwnerNotificationList();
+  } catch (error) {
+    if (generation !== ownerPaymentNotificationGeneration || ownerId !== activeUserId) return;
+    ownerNotificationFeedback.textContent =
+      error.message || "Couldn’t refresh payment notifications. Please try again.";
+    ownerNotificationsButton.title = "Payment notifications could not be refreshed. Click to retry.";
+    console.error("Unable to refresh owner payment notifications:", error);
+  }
+}
+
+function startOwnerPaymentNotificationPolling() {
+  window.clearInterval(ownerPaymentNotificationPollingTimer);
+  void refreshOwnerPaymentNotifications();
+  ownerPaymentNotificationPollingTimer = window.setInterval(() => {
+    if (document.hidden) return;
+    void refreshOwnerPaymentNotifications();
+    if (paymentDialog.open && activePaymentTenantId) void loadOwnerRequests(activePaymentTenantId);
+  }, 30_000);
+}
+
+function stopOwnerPaymentNotificationPolling() {
+  window.clearInterval(ownerPaymentNotificationPollingTimer);
+  ownerPaymentNotificationPollingTimer = null;
+  ownerPaymentNotificationGeneration += 1;
+  ownerPaymentNotifications = [];
+  updateOwnerNotificationCount();
+  renderOwnerNotificationList();
+  ownerNotificationFeedback.textContent = "";
+  if (ownerNotificationsDialog.open) ownerNotificationsDialog.close();
+}
+
 function renderPaymentHistory(tenant) {
   const historyItems = [];
   for (const month of [...tenant.invoices].reverse()) {
@@ -2303,10 +2746,13 @@ function openPaymentDialog(tenant) {
   ownerPaymentConfirmations = [];
   renderPaymentHistory(tenant);
   renterInviteForm.reset();
+  ownerRequestForm.reset();
   document.querySelector("#renter-invite-link-row").hidden = true;
   document.querySelector("#renter-invite-feedback").textContent = "";
+  ownerRequestFeedback.textContent = "";
   void loadOwnerPaymentSubmissions(tenant);
   void loadOwnerPaymentConfirmations(tenant);
+  void loadOwnerRequests(tenant.id);
   paymentForm.hidden = balance <= 0;
   paymentEditForm.hidden = true;
   paymentForm.reset();
@@ -2485,6 +2931,99 @@ renterTenanciesContainer.addEventListener("click", async (event) => {
   }
 });
 
+renterNotificationList.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  if (button.dataset.action === "resolve-owner-request") {
+    const requestId = button.dataset.requestId;
+    const response = button.closest(".renter-notification-item")
+      .querySelector(".renter-request-response").value.trim();
+    button.disabled = true;
+    renterNotificationFeedback.textContent = "Saving your response…";
+    try {
+      const { error } = await supabaseClient.rpc("resolve_rentwise_owner_request", {
+        p_request_id: requestId,
+        p_action: button.dataset.resolution,
+        p_response: response,
+      });
+      if (error) throw error;
+      const refreshed = await refreshRenterNotifications();
+      const resolution = button.dataset.resolution === "complete"
+        ? "Request marked complete."
+        : "Request declined.";
+      renterNotificationFeedback.textContent = refreshed
+        ? resolution
+        : `${resolution} ${renterNotificationFeedback.textContent || "Some notification data could not be refreshed."}`;
+    } catch (error) {
+      button.disabled = false;
+      renterNotificationFeedback.textContent = error.message || "Couldn’t update this request.";
+      console.error("Unable to resolve owner request:", error);
+    }
+    return;
+  }
+
+  const notification = renterNotifications.find(
+    (item) => `${item.kind}:${item.id}` === button.dataset.notificationKey,
+  );
+  if (!notification) {
+    renterNotificationFeedback.textContent = "This update is no longer available. Refresh and try again.";
+    return;
+  }
+
+  const requestResponse = button.closest(".renter-notification-item")
+    .querySelector(".renter-request-response")?.value.trim() ?? "";
+  renterNotificationsDialog.close();
+  const renterPageFeedback = document.querySelector("#renter-page-feedback");
+  try {
+    await loadRenterPortal();
+    if (button.dataset.action === "upload-identity-request") {
+      const identityForm = [...renterTenanciesContainer.querySelectorAll(".renter-identity-form")]
+        .find((form) => form.dataset.tenantId === notification.tenant_id);
+      if (!identityForm) {
+        renterPageFeedback.textContent =
+          "An identity document is already uploaded for this tenancy, or the upload form is unavailable.";
+        return;
+      }
+      identityForm.dataset.ownerRequestId = notification.id;
+      identityForm.dataset.ownerRequestResponse = requestResponse;
+      focusRenterElement(identityForm, identityForm.querySelector('input[type="file"]'));
+      renterPageFeedback.textContent =
+        "Review the optional request. Upload only if you consent; you can leave the form without sharing a document.";
+      return;
+    }
+
+    if (button.dataset.action === "confirm-payment-notification") {
+      const paymentItem = [...renterTenanciesContainer.querySelectorAll("li[data-payment-id]")]
+        .find((item) => item.dataset.paymentId === notification.payment_id);
+      const confirmButton = paymentItem?.querySelector('button[data-action="confirm-renter-payment"]');
+      if (!confirmButton) {
+        renterPageFeedback.textContent = "This payment is already confirmed or is no longer available.";
+        return;
+      }
+      focusRenterElement(paymentItem, confirmButton);
+      renterPageFeedback.textContent =
+        "Confirm the amount only if it matches your records. This is optional and does not change your rent status.";
+      return;
+    }
+
+    if (button.dataset.action === "review-payment-correction") {
+      const paymentForm = [...renterTenanciesContainer.querySelectorAll(".renter-payment-form")]
+        .find((form) => form.dataset.tenantId === notification.tenant_id);
+      if (!paymentForm) {
+        renterPageFeedback.textContent =
+          "There is no payment form available for this rent period. Please contact your owner about the correction.";
+        return;
+      }
+      focusRenterElement(paymentForm, paymentForm.querySelector('input[name="amount"]'));
+      renterPageFeedback.textContent = "Review the owner’s note, then submit the corrected payment details if needed.";
+    }
+  } catch (error) {
+    renterPageFeedback.textContent = error.message || "Couldn’t open this update. Please try again.";
+    console.error("Unable to open renter notification:", error);
+  }
+});
+
 renterTenanciesContainer.addEventListener("submit", async (event) => {
   const identityUploadForm = event.target.closest(".renter-identity-form");
   if (identityUploadForm) {
@@ -2505,16 +3044,32 @@ renterTenanciesContainer.addEventListener("submit", async (event) => {
     submitButton.disabled = true;
     feedback.textContent = "Uploading your private identity document…";
     let uploaded = false;
+    let requestResolved = false;
+    const requestId = identityUploadForm.dataset.ownerRequestId;
+    const requestResponse = identityUploadForm.dataset.ownerRequestResponse ?? "";
     try {
       await uploadIdentityProof(identityUploadForm.dataset.tenantId, file);
       uploaded = true;
+      if (requestId) {
+        const { error } = await supabaseClient.rpc("resolve_rentwise_owner_request", {
+          p_request_id: requestId,
+          p_action: "complete",
+          p_response: requestResponse,
+        });
+        if (error) throw error;
+        requestResolved = true;
+      }
       await loadRenterPortal();
       document.querySelector("#renter-page-feedback").textContent =
-        "Your identity document was shared privately with the owner.";
+        requestId
+          ? "Your identity document was shared privately and the request was marked complete."
+          : "Your identity document was shared privately with the owner.";
     } catch (error) {
       if (uploaded) {
         document.querySelector("#renter-page-feedback").textContent =
-          "Your document was uploaded, but the page could not refresh. Reload to check its status.";
+          requestId && !requestResolved
+            ? "Your document was uploaded privately, but the request could not be marked complete. Open notifications and contact your owner if it remains pending."
+            : "Your document was uploaded, but the page could not refresh. Reload to check its status.";
       } else {
         feedback.textContent = error.message || "Couldn’t upload this identity document. Try again.";
       }
@@ -2623,6 +3178,55 @@ renterInviteForm.addEventListener("submit", async (event) => {
   }
 });
 
+ownerRequestForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const tenantId = activePaymentTenantId;
+  if (!tenantId) return;
+  const formData = new FormData(ownerRequestForm);
+  const submitButton = ownerRequestForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  ownerRequestFeedback.textContent = "Sending request…";
+  try {
+    const { error } = await supabaseClient.rpc("create_rentwise_owner_request", {
+      p_tenant_id: tenantId,
+      p_request_type: String(formData.get("requestType")),
+      p_title: String(formData.get("title")).trim(),
+      p_details: String(formData.get("details")).trim(),
+    });
+    if (error) throw error;
+    ownerRequestForm.reset();
+    await loadOwnerRequests(tenantId);
+    if (!ownerRequestFeedback.textContent) ownerRequestFeedback.textContent = "Request sent to the renter.";
+  } catch (error) {
+    ownerRequestFeedback.textContent = error.message || "Couldn’t send this request.";
+    console.error("Unable to create owner request:", error);
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+ownerRequestList.addEventListener("click", async (event) => {
+  const button = event.target.closest('button[data-action="close-owner-request"]');
+  if (!button) return;
+  const tenantId = activePaymentTenantId;
+  button.disabled = true;
+  ownerRequestFeedback.textContent = "Closing request…";
+  try {
+    const { error } = await supabaseClient.rpc("close_rentwise_owner_request", {
+      p_request_id: button.dataset.requestId,
+    });
+    if (error) throw error;
+    await loadOwnerRequests(tenantId);
+    if (activePaymentTenantId === tenantId && !ownerRequestFeedback.textContent) {
+      ownerRequestFeedback.textContent = "Request closed.";
+    }
+  } catch (error) {
+    button.disabled = false;
+    ownerRequestFeedback.textContent = error.message || "Couldn’t close this request.";
+    console.error("Unable to close owner request:", error);
+  }
+});
+
 document.querySelector("#copy-renter-invite").addEventListener("click", async () => {
   const feedback = document.querySelector("#renter-invite-feedback");
   try {
@@ -2664,6 +3268,7 @@ ownerPaymentSubmissions.addEventListener("click", async (event) => {
       cloudSnapshot.set(updatedTenant.id, JSON.stringify(updatedTenant));
       render();
       openPaymentDialog(updatedTenant);
+      void refreshOwnerPaymentNotifications();
       document.querySelector("#payment-feedback").textContent =
         decision === "approve" ? "Payment approved and rent updated." : "Payment rejected.";
     } catch (error) {
@@ -3265,6 +3870,42 @@ document.querySelector("#copy-message").addEventListener("click", async () => {
 
 document.querySelector(".close-dialog").addEventListener("click", () => messageDialog.close());
 document.querySelector(".close-payment-dialog").addEventListener("click", () => paymentDialog.close());
+ownerNotificationsButton.addEventListener("click", () => {
+  renderOwnerNotificationList();
+  ownerNotificationFeedback.textContent = "Refreshing payment requests…";
+  ownerNotificationsDialog.showModal();
+  void refreshOwnerPaymentNotifications();
+});
+document.querySelector(".close-owner-notifications").addEventListener("click", () => ownerNotificationsDialog.close());
+ownerNotificationList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-tenant-id]");
+  if (!button) return;
+  const tenant = tenants.find((item) => item.id === button.dataset.tenantId);
+  if (!tenant) {
+    ownerNotificationFeedback.textContent = "This tenancy is no longer available. Refresh the dashboard and try again.";
+    return;
+  }
+  ownerNotificationsDialog.close();
+  openPaymentDialog(tenant);
+});
+renterNotificationsButton.addEventListener("click", () => {
+  renderRenterNotificationList();
+  renterNotificationFeedback.textContent = "Refreshing owner requests and payment updates…";
+  renterNotificationsDialog.showModal();
+  void refreshRenterNotifications();
+});
+document.querySelector(".close-renter-notifications").addEventListener("click", () => renterNotificationsDialog.close());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    if (ownerPaymentNotificationPollingTimer !== null) {
+      void refreshOwnerPaymentNotifications();
+      if (paymentDialog.open && activePaymentTenantId) void loadOwnerRequests(activePaymentTenantId);
+    }
+    if (renterNotificationPollingTimer !== null) {
+      void refreshRenterNotifications();
+    }
+  }
+});
 document.querySelector(".close-reference-dialog").addEventListener("click", () => referenceDialog.close());
 document.querySelector(".cancel-reference").addEventListener("click", () => referenceDialog.close());
 document.querySelector(".close-verification-dialog").addEventListener("click", () => verificationDialog.close());
@@ -3278,6 +3919,12 @@ messageDialog.addEventListener("click", (event) => {
 });
 paymentDialog.addEventListener("click", (event) => {
   if (event.target === paymentDialog) paymentDialog.close();
+});
+ownerNotificationsDialog.addEventListener("click", (event) => {
+  if (event.target === ownerNotificationsDialog) ownerNotificationsDialog.close();
+});
+renterNotificationsDialog.addEventListener("click", (event) => {
+  if (event.target === renterNotificationsDialog) renterNotificationsDialog.close();
 });
 referenceDialog.addEventListener("click", (event) => {
   if (event.target === referenceDialog) referenceDialog.close();
