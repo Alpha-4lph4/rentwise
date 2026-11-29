@@ -1,4 +1,5 @@
 const STORAGE_KEY = "rentwise.tenants.v1";
+const ONBOARDING_KEY = "rentwise.onboarding.v1";
 const DEFAULT_TEMPLATE =
   "Hi {{tenant}}, a friendly reminder that your rent of {{rent}} for {{property}} is due on {{dueDate}}. Please let me know once it’s paid. Thank you!";
 const RENTER_EXIT_REASONS = [
@@ -28,6 +29,7 @@ const LANGUAGE_CONTENT = {
     controls: ["Listen to this page", "Guided tour", "Stop voice"],
     choose: ["Choose your language", "Tap a language to continue. Tap its speaker to hear the name."],
     welcome: "Welcome to Rentwise. Choose a page, then use Listen to hear what to do. Guided tour explains each page.",
+    firstRun: ["Welcome to Rentwise", "Keep rent details together, record payments, and prepare reminders to review before sharing.", "Set up my first rental", "Preview an example", "Not now", "A sample rental", "Back"],
     status: ["Playing audio.", "Audio stopped.", "This device does not support spoken audio.", "Audio could not play. Check the device voice settings.", "This device has no voice for {{language}}. Install a {{language}} text-to-speech voice in device settings, then reload Rentwise."],
     guides: [
       "To add a renter, enter their name, phone number, property, rent, and due date on this page. Then tap Add tenant. Review a rent message before sharing it.",
@@ -43,6 +45,7 @@ const LANGUAGE_CONTENT = {
     controls: ["यह पन्ना सुनें", "आवाज़ में मार्गदर्शन", "आवाज़ रोकें"],
     choose: ["अपनी भाषा चुनें", "आगे बढ़ने के लिए भाषा चुनें। भाषा का नाम सुनने के लिए आवाज़ का बटन दबाएँ।"],
     welcome: "रेंटवाइज़ में आपका स्वागत है। कोई पन्ना चुनें और काम सुनने के लिए यह पन्ना सुनें दबाएँ। आवाज़ में मार्गदर्शन हर पन्ने के बारे में बताएगा।",
+    firstRun: ["रेंटवाइज़ में आपका स्वागत है", "किराये की जानकारी एक जगह रखें, भुगतान दर्ज करें और साझा करने से पहले संदेश जाँचें।", "पहला किराया सेट करें", "उदाहरण देखें", "अभी नहीं", "एक नमूना किराया", "वापस"],
     status: ["आवाज़ चल रही है।", "आवाज़ रोक दी गई है।", "इस उपकरण में आवाज़ की सुविधा उपलब्ध नहीं है।", "आवाज़ नहीं चली। उपकरण की आवाज़ सेटिंग जाँचें।", "इस उपकरण में {{language}} की आवाज़ नहीं है। उपकरण की टेक्स्ट-टू-स्पीच सेटिंग में {{language}} की आवाज़ जोड़ें, फिर Rentwise दोबारा खोलें।"],
     guides: [
       "किरायेदार जोड़ने के लिए इस पन्ने पर नाम, फोन नंबर, घर या कमरे का पता, किराया और भुगतान की तारीख भरें। फिर किरायेदार जोड़ें दबाएँ। संदेश भेजने से पहले उसे जाँचें।",
@@ -58,6 +61,7 @@ const LANGUAGE_CONTENT = {
     controls: ["இந்தப் பக்கத்தைக் கேளுங்கள்", "குரல் வழிகாட்டி", "குரலை நிறுத்து"],
     choose: ["உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்", "தொடர ஒரு மொழியைத் தொடவும். மொழிப் பெயரைக் கேட்க ஒலி பொத்தானைத் தொடவும்."],
     welcome: "ரென்ட்வைஸுக்கு வரவேற்கிறோம். ஒரு பக்கத்தைத் தேர்ந்தெடுத்து, என்ன செய்ய வேண்டும் என்று கேட்க இந்தப் பக்கத்தைக் கேளுங்கள் என்பதைத் தொடவும். குரல் வழிகாட்டி ஒவ்வொரு பக்கத்தையும் விளக்கும்.",
+    firstRun: ["Rentwise-க்கு வரவேற்கிறோம்", "வாடகை விவரங்களை ஒன்றாக வைத்துக் கொள்ளுங்கள், பணம் பெற்றதைப் பதிவு செய்யுங்கள், பகிர்வதற்கு முன் நினைவூட்டலைச் சரிபாருங்கள்.", "என் முதல் வாடகையை அமைக்கவும்", "உதாரணத்தைப் பார்க்கவும்", "இப்போது வேண்டாம்", "மாதிரி வாடகை", "பின்னால்"],
     status: ["ஒலி இயங்குகிறது.", "ஒலி நிறுத்தப்பட்டது.", "இந்தச் சாதனத்தில் குரல் வசதி இல்லை.", "ஒலி இயங்கவில்லை. சாதனத்தின் குரல் அமைப்புகளைச் சரிபார்க்கவும்.", "இந்தச் சாதனத்தில் {{language}} குரல் இல்லை. சாதனத்தின் உரையிலிருந்து பேச்சு அமைப்பில் {{language}} குரலைச் சேர்த்து, Rentwise-ஐ மீண்டும் திறக்கவும்."],
     guides: [
       "வாடகையாளரைச் சேர்க்க, பெயர், தொலைபேசி எண், வீடு அல்லது அறை, வாடகைத் தொகை, செலுத்த வேண்டிய தேதியை நிரப்பவும். பிறகு வாடகையாளரைச் சேர் என்பதைத் தொடவும். செய்தியை அனுப்பும் முன் சரிபார்க்கவும்.",
@@ -73,6 +77,7 @@ const LANGUAGE_CONTENT = {
     controls: ["ఈ పేజీని వినండి", "వాయిస్ మార్గదర్శకం", "వాయిస్ ఆపు"],
     choose: ["మీ భాషను ఎంచుకోండి", "కొనసాగడానికి ఒక భాషను నొక్కండి. ఆ భాష పేరు వినడానికి స్పీకర్ బటన్ నొక్కండి."],
     welcome: "రెంట్‌వైజ్‌కు స్వాగతం. ఒక పేజీని ఎంచుకుని ఏమి చేయాలో వినడానికి ఈ పేజీని వినండి నొక్కండి. వాయిస్ మార్గదర్శకం ప్రతి పేజీని వివరిస్తుంది.",
+    firstRun: ["Rentwise‌కు స్వాగతం", "అద్దె వివరాలను ఒకచోట ఉంచండి, చెల్లింపులను నమోదు చేయండి, పంచుకునే ముందు రిమైండర్‌ను పరిశీలించండి.", "నా మొదటి అద్దెను సెటప్ చేయండి", "ఉదాహరణను చూడండి", "ఇప్పుడు వద్దు", "నమూనా అద్దె", "వెనక్కి"],
     status: ["ఆడియో వినిపిస్తోంది.", "ఆడియో ఆపబడింది.", "ఈ పరికరంలో వాయిస్ సౌకర్యం లేదు.", "ఆడియో వినిపించలేదు. పరికర వాయిస్ సెట్టింగ్‌లను చూడండి.", "ఈ పరికరంలో {{language}} వాయిస్ లేదు. పరికరంలోని టెక్స్ట్-టు-స్పీచ్ సెట్టింగ్‌లలో {{language}} వాయిస్‌ను జోడించి Rentwiseని మళ్లీ తెరవండి."],
     guides: [
       "అద్దెదారుని చేర్చడానికి పేరు, ఫోన్ నంబర్, ఇల్లు లేదా గది, అద్దె, చెల్లింపు తేదీ నమోదు చేయండి. తర్వాత అద్దెదారుని చేర్చు నొక్కండి. సందేశం పంపే ముందు పరిశీలించండి.",
@@ -88,6 +93,7 @@ const LANGUAGE_CONTENT = {
     controls: ["এই পাতাটি শুনুন", "শব্দে নির্দেশনা", "শব্দ বন্ধ করুন"],
     choose: ["আপনার ভাষা বেছে নিন", "এগোতে একটি ভাষা চাপুন। ভাষার নাম শুনতে স্পিকারের বোতাম চাপুন।"],
     welcome: "রেন্টওয়াইজে স্বাগতম। একটি পাতা বেছে নিয়ে কী করতে হবে শুনতে এই পাতাটি শুনুন চাপুন। শব্দে নির্দেশনা প্রতিটি পাতা বুঝিয়ে দেবে।",
+    firstRun: ["Rentwise-এ স্বাগতম", "ভাড়ার তথ্য এক জায়গায় রাখুন, পেমেন্ট লিখে রাখুন এবং শেয়ার করার আগে বার্তা দেখে নিন।", "আমার প্রথম ভাড়া সেট আপ করুন", "একটি উদাহরণ দেখুন", "এখন নয়", "নমুনা ভাড়া", "ফিরে যান"],
     status: ["শব্দ চলছে।", "শব্দ বন্ধ করা হয়েছে।", "এই যন্ত্রে শব্দে পড়ার সুবিধা নেই।", "শব্দ চালানো যায়নি। যন্ত্রের কণ্ঠস্বরের সেটিংস দেখুন।", "এই যন্ত্রে {{language}} কণ্ঠস্বর নেই। যন্ত্রের টেক্সট-টু-স্পিচ সেটিংসে {{language}} কণ্ঠস্বর যোগ করে Rentwise আবার খুলুন।"],
     guides: [
       "ভাড়াটিয়া যোগ করতে এই পাতায় নাম, ফোন নম্বর, বাড়ি বা ঘর, ভাড়া এবং দেওয়ার তারিখ লিখুন। তারপর ভাড়াটিয়া যোগ করুন চাপুন। বার্তা পাঠানোর আগে দেখে নিন।",
@@ -103,6 +109,7 @@ const LANGUAGE_CONTENT = {
     controls: ["हे पान ऐका", "आवाजातील मार्गदर्शन", "आवाज थांबवा"],
     choose: ["तुमची भाषा निवडा", "पुढे जाण्यासाठी भाषा निवडा. भाषेचे नाव ऐकण्यासाठी स्पीकरचे बटण दाबा."],
     welcome: "रेंटवाइजमध्ये स्वागत आहे. एखादे पान निवडा आणि काय करायचे ते ऐकण्यासाठी हे पान ऐका दाबा. आवाजातील मार्गदर्शन प्रत्येक पान समजावते.",
+    firstRun: ["Rentwise मध्ये स्वागत आहे", "भाड्याची माहिती एकत्र ठेवा, पेमेंट नोंदवा आणि शेअर करण्यापूर्वी संदेश तपासा.", "माझे पहिले भाडे सेट करा", "उदाहरण पाहा", "आत्ता नको", "नमुना भाडे", "मागे"],
     status: ["आवाज सुरू आहे.", "आवाज थांबवला आहे.", "या उपकरणात आवाजाची सुविधा नाही.", "आवाज सुरू झाला नाही. उपकरणातील आवाजाच्या सेटिंग्ज तपासा.", "या उपकरणात {{language}} आवाज उपलब्ध नाही. उपकरणाच्या टेक्स्ट-टू-स्पीच सेटिंग्जमध्ये {{language}} आवाज जोडा आणि Rentwise पुन्हा उघडा."],
     guides: [
       "भाडेकरू जोडण्यासाठी या पानावर नाव, फोन नंबर, घर किंवा खोली, भाडे आणि भरण्याची तारीख लिहा. मग भाडेकरू जोडा दाबा. संदेश पाठवण्यापूर्वी तपासा.",
@@ -281,6 +288,7 @@ const moveOutDialog = document.querySelector("#moveout-dialog");
 const renterMoveOutForm = document.querySelector("#renter-moveout-form");
 const ownerMoveOutForm = document.querySelector("#owner-moveout-form");
 const languageDialog = document.querySelector("#language-dialog");
+const onboardingDialog = document.querySelector("#onboarding-dialog");
 const languageSelect = document.querySelector("#language-select");
 const listenPageButton = document.querySelector("#listen-page");
 const guidedTourButton = document.querySelector("#guided-tour");
@@ -300,6 +308,7 @@ const verificationForm = document.querySelector("#verification-form");
 const storageFeedback = document.querySelector("#storage-feedback");
 const formFeedback = document.querySelector("#form-feedback");
 const copyFeedback = document.querySelector("#copy-feedback");
+const optionalSettings = document.querySelector("#optional-settings");
 let storageLoadFailed = false;
 let editingTenantId = null;
 let activePaymentTenantId = null;
@@ -311,6 +320,7 @@ let selectedLanguage = "en";
 let guidedTourActive = false;
 let speechRequestId = 0;
 let tenants = loadTenants();
+let onboardingState = loadOnboardingState();
 
 function setSpeechFeedback(message) {
   const feedback = languageDialog.open ? languageFeedback : speechFeedback;
@@ -575,6 +585,37 @@ function loadPreferredLanguage() {
   }
 }
 
+function loadOnboardingState() {
+  try {
+    const saved = window.localStorage.getItem(ONBOARDING_KEY);
+    if (!saved) return { welcomeSeen: false, reminderReviewed: false };
+    const parsed = JSON.parse(saved);
+    if (
+      !parsed ||
+      typeof parsed.welcomeSeen !== "boolean" ||
+      typeof parsed.reminderReviewed !== "boolean"
+    ) {
+      throw new Error("Saved onboarding progress is not in the expected format.");
+    }
+    return parsed;
+  } catch (error) {
+    console.error("Unable to load onboarding progress:", error);
+    storageFeedback.textContent = "Couldn’t load your setup progress. You can still use the guide below.";
+    return { welcomeSeen: false, reminderReviewed: false };
+  }
+}
+
+function saveOnboardingState() {
+  try {
+    window.localStorage.setItem(ONBOARDING_KEY, JSON.stringify(onboardingState));
+    return true;
+  } catch (error) {
+    storageFeedback.textContent = "Your setup progress couldn’t be saved in this browser.";
+    console.error("Unable to save onboarding progress:", error);
+    return false;
+  }
+}
+
 function applyTenantFormLanguage() {
   const copy = TENANT_FORM_COPY[selectedLanguage];
   document.querySelector("#form-title").textContent = editingTenantId ? copy.editTitle : copy.title;
@@ -600,6 +641,7 @@ function applyTenantFormLanguage() {
 
 function applyLanguage() {
   const content = LANGUAGE_CONTENT[selectedLanguage];
+  const [welcomeTitle, welcomeCopy, startLabel, exampleLabel, skipLabel, exampleTitle, backLabel] = content.firstRun;
   document.querySelectorAll(".nav-link").forEach((button, index) => {
     button.textContent = content.nav[index];
   });
@@ -612,6 +654,14 @@ function applyLanguage() {
   languageSelect.value = selectedLanguage;
   document.querySelector("#language-dialog-title").textContent = content.choose[0];
   document.querySelector("#language-dialog .dialog-copy").textContent = content.choose[1];
+  document.querySelector("#onboarding-title").textContent = welcomeTitle;
+  document.querySelector("#onboarding-copy").textContent = welcomeCopy;
+  document.querySelector("#onboarding-start").textContent = startLabel;
+  document.querySelector("#onboarding-example").textContent = exampleLabel;
+  document.querySelector("#onboarding-skip").textContent = skipLabel;
+  document.querySelector("#onboarding-example-title").textContent = exampleTitle;
+  document.querySelector("#onboarding-example-back").textContent = backLabel;
+  document.querySelector("#onboarding-example-start").textContent = startLabel;
   applyTenantFormLanguage();
 }
 
@@ -719,17 +769,18 @@ async function playGuidedTour() {
   stopSpokenHelp();
   guidedTourActive = true;
   stopAudioButton.hidden = false;
-  const pageIds = ["dashboard", "references", "verification", "moveout"];
-
-  for (const [index, pageId] of pageIds.entries()) {
-    if (!guidedTourActive) break;
-    showPage(pageId);
-    const completed = await speakText(LANGUAGE_CONTENT[selectedLanguage].guides[index]);
-    if (!completed) break;
-  }
-
+  showPage("dashboard");
+  await speakText(LANGUAGE_CONTENT[selectedLanguage].guides[0]);
   guidedTourActive = false;
   stopAudioButton.hidden = true;
+}
+
+function maybeShowOnboarding() {
+  if (tenants.length === 0 && !onboardingState.welcomeSeen) {
+    onboardingDialog.showModal();
+    return true;
+  }
+  return false;
 }
 
 function initializeLanguage() {
@@ -737,6 +788,7 @@ function initializeLanguage() {
   selectedLanguage = savedLanguage ?? "en";
   applyLanguage();
   if (!savedLanguage) languageDialog.showModal();
+  else maybeShowOnboarding();
 }
 
 function nextDueDate(dateString, dueDay) {
@@ -858,6 +910,7 @@ function render() {
 
   tenantList.replaceChildren(...filteredTenants.map(makeTenantCard));
   emptyState.hidden = filteredTenants.length > 0;
+  document.querySelector("#empty-add-tenant").hidden = tenants.length > 0;
   if (tenants.length > 0 && filteredTenants.length === 0) {
     document.querySelector("#empty-title").textContent = "No matching tenants";
     document.querySelector("#empty-copy").textContent = "Try a different name, phone number, or property.";
@@ -884,6 +937,7 @@ function render() {
   renderReferences();
   renderVerification();
   renderMoveOut();
+  updateSetupGuide();
 }
 
 function makeReferenceCard(tenant) {
@@ -1274,10 +1328,70 @@ function reminderFor(tenant) {
   );
 }
 
+function openReminderDialog(tenant) {
+  messageText.value = reminderFor(tenant);
+  whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(messageText.value)}`;
+  copyFeedback.textContent = "";
+  messageDialog.showModal();
+}
+
+function updateSetupGuide() {
+  const hasTenant = tenants.length > 0;
+  const hasPayment = tenants.some((tenant) =>
+    tenant.invoices.some((invoice) => invoice.payments.length > 0),
+  );
+  const hasReviewedReminder = hasTenant && onboardingState.reminderReviewed;
+  const steps = [
+    ["tenant", hasTenant],
+    ["payment", hasPayment],
+    ["reminder", hasReviewedReminder],
+  ];
+  const completed = steps.filter(([, done]) => done).length;
+
+  document.querySelector("#setup-progress").textContent = `${completed} of ${steps.length} steps complete`;
+  for (const [name, done] of steps) {
+    const step = document.querySelector(`.setup-step[data-step="${name}"]`);
+    step.classList.toggle("is-complete", done);
+    step.querySelector(".setup-step-status").textContent = done ? "Done" : "To do";
+    if (done) step.removeAttribute("aria-current");
+    else if (!document.querySelector(".setup-step[aria-current='step']")) {
+      step.setAttribute("aria-current", "step");
+    }
+    const action = step.querySelector(".setup-step-action");
+    action.hidden = done;
+    action.disabled = !hasTenant && name !== "tenant";
+  }
+  document.querySelector("#setup-complete").hidden = completed !== steps.length;
+  const reviewButton = document.querySelector("#mark-reminder-reviewed");
+  reviewButton.textContent = onboardingState.reminderReviewed ? "Draft reviewed" : "Mark draft reviewed";
+  reviewButton.disabled = onboardingState.reminderReviewed;
+}
+
+function focusFirstTenantField() {
+  showPage("dashboard");
+  const nameInput = form.elements.namedItem("name");
+  nameInput.focus();
+  nameInput.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "center",
+  });
+}
+
+function focusSetupGuide() {
+  showPage("dashboard");
+  const heading = document.querySelector("#setup-guide-title");
+  heading.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    block: "center",
+  });
+  heading.focus();
+}
+
 function setFormMode(tenant = null) {
   form.reset();
   formFeedback.textContent = "";
   editingTenantId = tenant?.id ?? null;
+  optionalSettings.open = Boolean(tenant);
   applyTenantFormLanguage();
   document.querySelector("#cancel-edit").hidden = !tenant;
 
@@ -1446,6 +1560,16 @@ document.querySelectorAll(".nav-link").forEach((button) => {
     showPage(button.dataset.view);
   });
 });
+document.querySelector("#setup-guide-link").addEventListener("click", focusSetupGuide);
+document.querySelector("#empty-add-tenant").addEventListener("click", focusFirstTenantField);
+document.querySelector("#setup-add-tenant").addEventListener("click", focusFirstTenantField);
+document.querySelector("#setup-record-payment").addEventListener("click", () => {
+  const tenant = tenants.find((item) => remainingBalance(getCurrentInvoice(item)) > 0);
+  if (tenant) openPaymentDialog(tenant);
+});
+document.querySelector("#setup-review-reminder").addEventListener("click", () => {
+  if (tenants[0]) openReminderDialog(tenants[0]);
+});
 document.querySelector("#go-to-dashboard").addEventListener("click", () => showPage("dashboard"));
 document.querySelector("#verification-go-dashboard").addEventListener("click", () => showPage("dashboard"));
 document.querySelector("#moveout-go-dashboard").addEventListener("click", () => showPage("dashboard"));
@@ -1458,7 +1582,7 @@ document.querySelectorAll(".language-option").forEach((button) => {
   button.addEventListener("click", () => {
     setLanguage(button.dataset.language);
     languageDialog.close();
-    speakText(LANGUAGE_CONTENT[selectedLanguage].welcome);
+    if (!maybeShowOnboarding()) speakText(LANGUAGE_CONTENT[selectedLanguage].welcome);
   });
 });
 document.querySelectorAll(".language-preview").forEach((button) => {
@@ -1468,6 +1592,29 @@ document.querySelectorAll(".language-preview").forEach((button) => {
   });
 });
 languageDialog.addEventListener("cancel", (event) => event.preventDefault());
+onboardingDialog.addEventListener("close", () => {
+  onboardingState.welcomeSeen = true;
+  saveOnboardingState();
+});
+document.querySelector("#onboarding-start").addEventListener("click", () => {
+  onboardingDialog.close();
+  focusFirstTenantField();
+});
+document.querySelector("#onboarding-example-start").addEventListener("click", () => {
+  onboardingDialog.close();
+  focusFirstTenantField();
+});
+document.querySelector("#onboarding-example").addEventListener("click", () => {
+  document.querySelector("#onboarding-welcome").hidden = true;
+  document.querySelector("#onboarding-example-view").hidden = false;
+  document.querySelector("#onboarding-example-title").focus();
+});
+document.querySelector("#onboarding-example-back").addEventListener("click", () => {
+  document.querySelector("#onboarding-example-view").hidden = true;
+  document.querySelector("#onboarding-welcome").hidden = false;
+  document.querySelector("#onboarding-example").focus();
+});
+document.querySelector("#onboarding-skip").addEventListener("click", () => onboardingDialog.close());
 listenPageButton.addEventListener("click", playPageGuide);
 guidedTourButton.addEventListener("click", playGuidedTour);
 stopAudioButton.addEventListener("click", stopSpokenHelp);
@@ -1480,10 +1627,7 @@ tenantList.addEventListener("click", (event) => {
   if (!tenant) return;
 
   if (actionButton.dataset.action === "remind") {
-    messageText.value = reminderFor(tenant);
-    whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(messageText.value)}`;
-    copyFeedback.textContent = "";
-    messageDialog.showModal();
+    openReminderDialog(tenant);
   } else if (actionButton.dataset.action === "payments") {
     openPaymentDialog(tenant);
   } else if (actionButton.dataset.action === "edit") {
@@ -1749,6 +1893,13 @@ paymentForm.addEventListener("submit", (event) => {
 
 messageText.addEventListener("input", () => {
   whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(messageText.value)}`;
+});
+
+document.querySelector("#mark-reminder-reviewed").addEventListener("click", () => {
+  onboardingState.reminderReviewed = true;
+  saveOnboardingState();
+  updateSetupGuide();
+  document.querySelector("#mark-reminder-reviewed").textContent = "Draft reviewed";
 });
 
 document.querySelector("#copy-message").addEventListener("click", async () => {

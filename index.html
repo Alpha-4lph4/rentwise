@@ -59,6 +59,7 @@
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" /></svg>
           <span>Guided tour</span>
         </button>
+        <button class="assist-button" id="setup-guide-link" type="button">Setup guide</button>
         <button class="assist-button" id="stop-audio" type="button" hidden>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" /></svg>
           <span>Stop voice</span>
@@ -116,6 +117,47 @@
           </article>
         </section>
 
+        <section class="panel setup-guide" id="setup-guide" aria-labelledby="setup-guide-title">
+          <div class="setup-guide-heading">
+            <div>
+              <p class="eyebrow">QUICK START</p>
+              <h2 id="setup-guide-title" tabindex="-1">Get started in three steps</h2>
+              <p class="panel-intro">Follow the steps when you’re ready. You can come back to this guide anytime.</p>
+            </div>
+            <p class="setup-progress" id="setup-progress" role="status" aria-live="polite"></p>
+          </div>
+          <ol class="setup-steps">
+            <li class="setup-step" data-step="tenant">
+              <span class="setup-step-number" aria-hidden="true">1</span>
+              <div class="setup-step-copy">
+                <h3>Add a tenant</h3>
+                <p>Save the basic rent and due-date details.</p>
+              </div>
+              <span class="setup-step-status"></span>
+              <button class="tool-button setup-step-action" id="setup-add-tenant" type="button">Add tenant</button>
+            </li>
+            <li class="setup-step" data-step="payment">
+              <span class="setup-step-number" aria-hidden="true">2</span>
+              <div class="setup-step-copy">
+                <h3>Record a payment</h3>
+                <p>Track a full or partial rent payment.</p>
+              </div>
+              <span class="setup-step-status"></span>
+              <button class="tool-button setup-step-action" id="setup-record-payment" type="button" disabled>Record payment</button>
+            </li>
+            <li class="setup-step" data-step="reminder">
+              <span class="setup-step-number" aria-hidden="true">3</span>
+              <div class="setup-step-copy">
+                <h3>Review a reminder</h3>
+                <p>Check a draft before choosing whether to share it.</p>
+              </div>
+              <span class="setup-step-status"></span>
+              <button class="tool-button setup-step-action" id="setup-review-reminder" type="button" disabled>Review reminder</button>
+            </li>
+          </ol>
+          <p class="setup-complete" id="setup-complete" hidden>You’re all set. The guide will stay here if you need it again.</p>
+        </section>
+
         <section class="workspace-grid">
           <aside class="panel add-panel">
             <div class="panel-heading">
@@ -153,31 +195,36 @@
                   <input name="dueDate" type="date" required />
                 </label>
               </div>
-              <label class="field notes-field">
-                <span>Owner-only notes <small>stored only in this browser</small></span>
-                <textarea name="notes" rows="2" maxlength="1000" placeholder="Factual reminders for yourself; avoid sensitive details."></textarea>
-              </label>
-              <div class="field-row reminder-settings">
-                <label class="field">
-                  <span>Reminder lead time</span>
-                  <select name="reminderDaysBefore">
-                    <option value="0">On the due date</option>
-                    <option value="1">1 day before</option>
-                    <option value="3">3 days before</option>
-                    <option value="5">5 days before</option>
-                    <option value="7">7 days before</option>
-                  </select>
-                </label>
-                <label class="checkbox-field">
-                  <input name="autoRenew" type="checkbox" checked />
-                  <span>Repeat monthly<small>Creates next month after full payment</small></span>
-                </label>
-              </div>
-              <label class="field reminder-template-field">
-                <span>Reminder message template</span>
-                <textarea name="reminderTemplate" rows="3" maxlength="500">Hi {{tenant}}, a friendly reminder that your rent of {{rent}} for {{property}} is due on {{dueDate}}. Please let me know once it’s paid. Thank you!</textarea>
-                <small>Lead time is a preference only. Use {{tenant}}, {{rent}}, {{property}}, and {{dueDate}}. Messages are never sent automatically.</small>
-              </label>
+              <details class="optional-settings" id="optional-settings">
+                <summary>Optional notes and reminder settings</summary>
+                <div class="optional-settings-content">
+                  <label class="field notes-field">
+                    <span>Owner-only notes <small>stored only in this browser</small></span>
+                    <textarea name="notes" rows="2" maxlength="1000" placeholder="Factual reminders for yourself; avoid sensitive details."></textarea>
+                  </label>
+                  <div class="field-row reminder-settings">
+                    <label class="field">
+                      <span>Reminder lead time</span>
+                      <select name="reminderDaysBefore">
+                        <option value="0">On the due date</option>
+                        <option value="1">1 day before</option>
+                        <option value="3">3 days before</option>
+                        <option value="5">5 days before</option>
+                        <option value="7">7 days before</option>
+                      </select>
+                    </label>
+                    <label class="checkbox-field">
+                      <input name="autoRenew" type="checkbox" checked />
+                      <span>Repeat monthly<small>Creates next month after full payment</small></span>
+                    </label>
+                  </div>
+                  <label class="field reminder-template-field">
+                    <span>Reminder message template</span>
+                    <textarea name="reminderTemplate" rows="3" maxlength="500">Hi {{tenant}}, a friendly reminder that your rent of {{rent}} for {{property}} is due on {{dueDate}}. Please let me know once it’s paid. Thank you!</textarea>
+                    <small>Lead time is a preference only. Use {{tenant}}, {{rent}}, {{property}}, and {{dueDate}}. Messages are never sent automatically.</small>
+                  </label>
+                </div>
+              </details>
               <div class="form-buttons">
                 <button class="button button-primary submit-button" id="tenant-submit" type="submit">
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12m6-6H4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
@@ -219,6 +266,7 @@
               </span>
               <h3 id="empty-title">Your tenant list is waiting</h3>
               <p id="empty-copy">Add your first tenant to start keeping rent details in one place.</p>
+              <button class="button button-secondary" id="empty-add-tenant" type="button">Add your first tenant</button>
             </div>
             <p class="storage-feedback" id="storage-feedback" role="status" aria-live="polite"></p>
           </section>
@@ -384,6 +432,34 @@
       <p class="speech-feedback" id="language-feedback" role="status" aria-live="polite"></p>
     </dialog>
 
+    <dialog class="message-dialog onboarding-dialog" id="onboarding-dialog" aria-labelledby="onboarding-title">
+      <section id="onboarding-welcome">
+        <p class="eyebrow">A CALMER RENT ROUTINE</p>
+        <h2 id="onboarding-title">Welcome to Rentwise</h2>
+        <p class="dialog-copy" id="onboarding-copy">Keep rent details together, record payments, and prepare reminders to review before sharing.</p>
+        <div class="onboarding-actions">
+          <button class="button button-primary" id="onboarding-start" type="button">Set up my first rental</button>
+          <button class="button button-secondary" id="onboarding-example" type="button">Preview an example</button>
+          <button class="onboarding-skip" id="onboarding-skip" type="button">Not now</button>
+        </div>
+      </section>
+      <section id="onboarding-example-view" hidden>
+        <p class="eyebrow">EXAMPLE ONLY · NOT SAVED</p>
+        <h2 id="onboarding-example-title" tabindex="-1">A sample rental</h2>
+        <p class="dialog-copy">Here’s how a rental can look in Rentwise:</p>
+        <div class="example-rental">
+          <strong>Ananya Rao</strong>
+          <span>Greenview Flat 2B</span>
+          <span>₹18,000 · Due on the 5th</span>
+          <p>Reminder draft: “Hi Ananya, a friendly reminder that your rent is due on the 5th.”</p>
+        </div>
+        <div class="onboarding-actions">
+          <button class="button button-primary" id="onboarding-example-start" type="button">Set up my first rental</button>
+          <button class="button button-secondary" id="onboarding-example-back" type="button">Back</button>
+        </div>
+      </section>
+    </dialog>
+
     <dialog class="message-dialog" id="message-dialog" aria-labelledby="message-title">
       <div class="dialog-top">
         <span class="dialog-icon" aria-hidden="true">
@@ -399,6 +475,7 @@
       <label class="visually-hidden" for="message-text">Rent reminder message</label>
       <textarea id="message-text" rows="6"></textarea>
       <div class="dialog-actions">
+        <button class="button button-secondary" id="mark-reminder-reviewed" type="button">Mark draft reviewed</button>
         <button class="button button-secondary" id="copy-message" type="button">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.5" /><path d="M13 7V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2" stroke="currentColor" stroke-width="1.5" /></svg>
           Copy message
