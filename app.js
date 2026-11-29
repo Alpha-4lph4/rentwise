@@ -314,12 +314,22 @@ const appShell = document.querySelector("#app-shell");
 const authForm = document.querySelector("#auth-form");
 const authEmailInput = document.querySelector("#auth-email");
 const authPasswordInput = document.querySelector("#auth-password");
+const authTitle = document.querySelector("#auth-title");
+const authIntro = document.querySelector("#auth-intro");
 const authFeedback = document.querySelector("#auth-feedback");
 const signInButton = document.querySelector("#sign-in-button");
 const signUpButton = document.querySelector("#sign-up-button");
+const forgotPasswordButton = document.querySelector("#forgot-password-button");
+const passwordRecoveryForm = document.querySelector("#password-recovery-form");
+const newPasswordInput = document.querySelector("#new-password");
+const confirmNewPasswordInput = document.querySelector("#confirm-new-password");
+const passwordRecoveryFeedback = document.querySelector("#password-recovery-feedback");
+const updatePasswordButton = document.querySelector("#update-password-button");
+const backToSignInButton = document.querySelector("#back-to-sign-in-button");
 const signOutButton = document.querySelector("#sign-out-button");
 const accountEmail = document.querySelector("#account-email");
 let storageLoadFailed = false;
+let passwordRecoveryMode = false;
 let editingTenantId = null;
 let activePaymentTenantId = null;
 let activeReferenceTenantId = null;
@@ -650,12 +660,28 @@ async function activateSession(session) {
   }
 }
 
+function showPasswordRecovery() {
+  passwordRecoveryMode = true;
+  backendLoadGeneration += 1;
+  activeUserId = null;
+  authView.hidden = false;
+  appShell.hidden = true;
+  authTitle.textContent = "Choose a new password";
+  authIntro.textContent = "Enter and confirm a new password for your account.";
+  authForm.hidden = true;
+  passwordRecoveryForm.hidden = false;
+  authFeedback.textContent = "";
+  passwordRecoveryFeedback.textContent = "";
+  newPasswordInput.focus();
+}
+
 async function initializeBackend() {
   const config = window.RENTWISE_SUPABASE_CONFIG;
   if (!window.supabase?.createClient) {
     authFeedback.textContent = "Couldn’t load the Supabase client. Check your internet connection and reload.";
     signInButton.disabled = true;
     signUpButton.disabled = true;
+    forgotPasswordButton.disabled = true;
     return;
   }
   if (!config?.url || !config?.anonKey) {
@@ -663,13 +689,25 @@ async function initializeBackend() {
       "Supabase isn’t configured. Copy supabase-config.example.js to supabase-config.js and add your project URL and publishable key.";
     signInButton.disabled = true;
     signUpButton.disabled = true;
+    forgotPasswordButton.disabled = true;
     return;
   }
 
+  const recoveryHash = new URLSearchParams(window.location.hash.slice(1));
+  const recoveryQuery = new URLSearchParams(window.location.search);
+  if (recoveryHash.get("type") === "recovery" || recoveryQuery.get("type") === "recovery") {
+    showPasswordRecovery();
+  }
+
   supabaseClient = window.supabase.createClient(config.url, config.anonKey);
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showPasswordRecovery();
+      return;
+    }
+    if (passwordRecoveryMode) return;
     window.setTimeout(() => {
-      void activateSession(session);
+      if (!passwordRecoveryMode) void activateSession(session);
     }, 0);
   });
 
@@ -679,7 +717,7 @@ async function initializeBackend() {
     console.error("Unable to check Supabase session:", error);
     return;
   }
-  await activateSession(data.session);
+  if (!passwordRecoveryMode) await activateSession(data.session);
 }
 
 function formatCurrency(amount) {
@@ -2157,6 +2195,87 @@ authForm.addEventListener("submit", async (event) => {
   }
 });
 
+forgotPasswordButton.addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  authEmailInput.value = authEmailInput.value.trim();
+  if (!authEmailInput.value || !authEmailInput.checkValidity()) {
+    authEmailInput.reportValidity();
+    return;
+  }
+
+  authFeedback.textContent = "";
+  signInButton.disabled = true;
+  signUpButton.disabled = true;
+  forgotPasswordButton.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(authEmailInput.value, {
+      redirectTo: window.location.origin,
+    });
+    if (error) throw error;
+    authFeedback.textContent = "If an account exists for this email, a password reset link will arrive shortly.";
+  } catch (error) {
+    authFeedback.textContent = error.message || "Couldn’t request a password reset. Try again.";
+    console.error("Unable to request a password reset:", error);
+  } finally {
+    signInButton.disabled = false;
+    signUpButton.disabled = false;
+    forgotPasswordButton.disabled = false;
+  }
+});
+
+passwordRecoveryForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!supabaseClient || !passwordRecoveryForm.reportValidity()) return;
+  if (newPasswordInput.value !== confirmNewPasswordInput.value) {
+    passwordRecoveryFeedback.textContent = "The passwords don’t match.";
+    return;
+  }
+
+  passwordRecoveryFeedback.textContent = "";
+  updatePasswordButton.disabled = true;
+  backToSignInButton.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.auth.updateUser({ password: newPasswordInput.value });
+    if (error) throw error;
+    passwordRecoveryMode = false;
+    passwordRecoveryForm.hidden = true;
+    authForm.hidden = false;
+    authFeedback.textContent = "Password updated. Loading your workspace…";
+    newPasswordInput.value = "";
+    confirmNewPasswordInput.value = "";
+    window.history.replaceState(null, document.title, window.location.pathname);
+    await activateSession({ user: data.user });
+  } catch (error) {
+    passwordRecoveryFeedback.textContent = error.message || "Couldn’t update your password. Request a new reset link and try again.";
+    console.error("Unable to update password:", error);
+  } finally {
+    updatePasswordButton.disabled = false;
+    backToSignInButton.disabled = false;
+  }
+});
+
+backToSignInButton.addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  backToSignInButton.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+    passwordRecoveryMode = false;
+    passwordRecoveryForm.hidden = true;
+    authForm.hidden = false;
+    authTitle.textContent = "Sign in to Rentwise";
+    authIntro.textContent = "Create an account or sign in to access your private rental records.";
+    newPasswordInput.value = "";
+    confirmNewPasswordInput.value = "";
+    passwordRecoveryFeedback.textContent = "";
+  } catch (error) {
+    passwordRecoveryFeedback.textContent = error.message || "Couldn’t return to sign in. Please try again.";
+    console.error("Unable to leave password recovery:", error);
+  } finally {
+    backToSignInButton.disabled = false;
+  }
+});
+
 signUpButton.addEventListener("click", async () => {
   if (!supabaseClient) return;
   if (!authForm.reportValidity()) return;
@@ -2203,5 +2322,6 @@ void initializeBackend().catch((error) => {
   authFeedback.textContent = "Rentwise couldn’t initialize its backend. Reload and try again.";
   signInButton.disabled = true;
   signUpButton.disabled = true;
+  forgotPasswordButton.disabled = true;
   console.error("Unable to initialize the Supabase backend:", error);
 });

@@ -43,5 +43,7 @@ data; never use a `service_role` or secret key here.
 
 After the first deploy, add the Cloudflare Pages URL to Supabase Authentication
 URL Configuration as the Site URL and an allowed redirect URL. Test signup,
-email confirmation, data persistence, and isolation between two accounts
-before sharing the link. Free-plan limits and terms can change.
+email confirmation, password recovery, data persistence, and isolation between
+two accounts before sharing the link. Password recovery redirects to the current
+site origin, so keep both local and deployed URLs in the allowed redirect list.
+Free-plan limits and terms can change.
