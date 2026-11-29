@@ -105,10 +105,10 @@
           class="owner-notification-button renter-notification-button"
           id="renter-notifications-button"
           type="button"
-          aria-label="Owner requests and payment notifications"
+          aria-label="Owner requests and payment updates"
           aria-haspopup="dialog"
           aria-controls="renter-notifications-dialog"
-          title="Owner requests and payment notifications"
+          title="Owner requests and payment updates"
         >
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
@@ -132,13 +132,13 @@
         <span class="dialog-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </span>
-        <button class="icon-button close-renter-notifications" type="button" aria-label="Close owner requests">
+        <button class="icon-button close-renter-notifications" type="button" aria-label="Close renter updates">
           <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
         </button>
       </div>
       <p class="eyebrow">OWNER REQUESTS</p>
       <h2 id="renter-notifications-title">Requests and payment updates</h2>
-      <p class="dialog-copy">Review owner requests and payment updates. You can decline identity-document requests; sharing a document is always optional.</p>
+      <p class="dialog-copy">Review owner requests and payment updates, or track messages you sent to your owner. Identity documents are optional and require your consent.</p>
       <div class="renter-notification-list" id="renter-notification-list"></div>
       <p class="form-feedback" id="renter-notification-feedback" role="status" aria-live="polite"></p>
     </dialog>
@@ -165,10 +165,10 @@
             class="owner-notification-button"
             id="owner-notifications-button"
             type="button"
-            aria-label="Payment review notifications"
+            aria-label="Renter notifications"
             aria-haspopup="dialog"
             aria-controls="owner-notifications-dialog"
-            title="Payment review notifications"
+            title="Renter notifications"
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
@@ -751,13 +751,13 @@
         <span class="dialog-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </span>
-        <button class="icon-button close-owner-notifications" type="button" aria-label="Close payment notifications">
+        <button class="icon-button close-owner-notifications" type="button" aria-label="Close renter notifications">
           <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
         </button>
       </div>
-      <p class="eyebrow">PAYMENT REVIEWS</p>
-      <h2 id="owner-notifications-title">Pending renter payments</h2>
-      <p class="dialog-copy">Review renter-submitted payments that are waiting for your approval.</p>
+      <p class="eyebrow">RENTER UPDATES</p>
+      <h2 id="owner-notifications-title">Renter payments and requests</h2>
+      <p class="dialog-copy">Review payment submissions, new renter messages, and responses to your requests.</p>
       <div class="owner-notification-list" id="owner-notification-list"></div>
       <p class="form-feedback" id="owner-notification-feedback" role="status" aria-live="polite"></p>
     </dialog>

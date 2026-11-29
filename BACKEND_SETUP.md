@@ -74,6 +74,12 @@ request is marked complete only after the renter consents and successfully
 uploads a document. Payment-correction notices show the owner’s latest rejection
 for each rent period and link back to the renter’s payment form.
 
+Finally, run `supabase/renter_request_tracking.sql`. It adds renter-to-owner
+messages, persistent request history, owner replies and resolution, and
+notifications for new renter messages, renter responses, and owner replies.
+Requests and replies remain visible in the renter and owner request histories
+after they are completed.
+
 For renter email confirmation links, add `https://YOUR-PAGES-DOMAIN/**` to the
 Supabase Authentication allowed redirect URLs. Keep the local development
 redirect there as well. Owners create a one-time invitation link from a
@@ -83,7 +89,7 @@ Approved and rejected receipts remain private until the owner deletes them.
 Accounts with both owner records and renter access can choose a workspace after
 sign-in; accounts with only one role open that workspace directly.
 
-Pending renter payment submissions appear in the owner dashboard’s notification
-bell, which opens a list of requests to review. The pending count refreshes every
-30 seconds while the owner workspace is open and when the page becomes visible.
-Renter request and payment-correction notifications use the same refresh interval.
+Pending renter payment submissions, renter messages, and renter responses appear
+in the owner dashboard’s notification bell. The renter bell shows owner requests,
+payment updates, and new owner replies. Counts refresh every 30 seconds while a
+workspace is open and when the page becomes visible.
